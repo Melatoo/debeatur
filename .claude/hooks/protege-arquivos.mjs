@@ -41,8 +41,8 @@ function motivo() {
   if (caminho.startsWith('.github/')) {
     return 'CI, guardas ou template de PR. Risco alto: o merge é do dono.';
   }
-  if (/^\.claude\/(settings\.json|hooks\/|skills\/|agents\/)/.test(caminho) || /^(claude|review)\.md$/.test(caminho)) {
-    return 'regras do próprio agente (CLAUDE.md, REVIEW.md, settings, hooks, skills ou agentes). Risco alto: o merge é do dono.';
+  if (/^\.(claude|agents)\/(settings\.json|hooks\/|skills\/|agents\/)/.test(caminho) || /^(claude|agents|review)\.md$/.test(caminho)) {
+    return 'regras do próprio agente (CLAUDE.md, AGENTS.md, REVIEW.md, settings, hooks, skills ou agentes). Risco alto: o merge é do dono.';
   }
   return null;
 }

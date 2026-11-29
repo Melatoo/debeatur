@@ -68,7 +68,7 @@ fi
 
 # --- Jobs. Cada um repete os passos do workflow correspondente.
 
-job_backend() { maven -B verify; }
+job_backend() { node .github/scripts/guarda-sem-double.mjs && maven -B verify; }
 
 job_frontend() {
   (cd frontend && npm ci && npm run lint && npm test && npm run build)
