@@ -1,5 +1,5 @@
 import { useContext, useEffect, useId, useRef, useState } from 'react'
-import type { AbatimentoRequest, InicioJuros, PagamentoRequest, TipoBase, ValorFixoRequest } from './api'
+import type { AbatimentoRequest, ContagemDias, InicioJuros, PagamentoRequest, TipoBase, ValorFixoRequest } from './api'
 import { Campo, MensagemErro } from './Campo'
 import { Validacao } from './validacao'
 import { CampoDecimal } from './CampoDecimal'
@@ -9,7 +9,9 @@ import {
   BASES,
   erroDasMudancasDaBase,
   erroDasMudancasDosRendimentos,
+  erroDoDiaProRata,
   erroDoDiaVencimento,
+  erroDoPeriodoProRata,
   erroDosValoresFixos,
   mudancaBaseVazia,
   type MudancaBaseEditavel,
@@ -282,8 +284,70 @@ export function EditorPensao({ pensao, onPensao }: Props) {
 
       <label className="checkbox">
         <input type="checkbox" checked={pensao.decimoTerceiro} onChange={(e) => alterar({ decimoTerceiro: e.target.checked })} />
-        Incluir o 13º salário (a parcela de dezembro vale o dobro)
+        {pensao.proRata
+          ? 'Incluir o 13º salário (dezembro soma o valor de um mês cheio)'
+          : 'Incluir o 13º salário (a parcela de dezembro vale o dobro)'}
       </label>
+
+      <label className="checkbox">
+        <input type="checkbox" checked={pensao.proRata} onChange={(e) => alterar({ proRata: e.target.checked })} />
+        Primeira e última parcela proporcionais aos dias
+      </label>
+      {pensao.proRata && (
+        <>
+          <div className="campos quatro">
+            <Campo
+              rotulo="Começa no dia"
+              seVazio="Informe o dia em que a obrigação começa (ex.: 15)."
+              erroProprio={erroDoDiaProRata(pensao.diaInicial, pensao.primeiroMes)}
+            >
+              <input
+                type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                maxLength={2}
+                required
+                aria-describedby="dica-pro-rata"
+                value={pensao.diaInicial}
+                onChange={(e) => alterar({ diaInicial: e.target.value })}
+              />
+            </Campo>
+            <Campo
+              rotulo="Termina no dia"
+              seVazio="Informe o último dia devido (ex.: 20; o último dia do mês é o mês cheio)."
+              erroProprio={erroDoDiaProRata(pensao.diaFinal, pensao.ultimoMes) || erroDoPeriodoProRata(pensao)}
+            >
+              <input
+                type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                maxLength={2}
+                required
+                aria-describedby="dica-pro-rata"
+                value={pensao.diaFinal}
+                onChange={(e) => alterar({ diaFinal: e.target.value })}
+              />
+            </Campo>
+            <label className="duplo">
+              Contagem dos dias
+              <select
+                value={pensao.contagemDias}
+                onChange={(e) => alterar({ contagemDias: e.target.value as ContagemDias })}
+              >
+                <option value="DIAS_DO_MES">dias de cada mês (17/31 em março)</option>
+                <option value="MES_COMERCIAL">mês comercial de 30 dias</option>
+              </select>
+            </label>
+          </div>
+          {/* À vista o que muda o valor (a proporção, o vencimento, o 13º); a DPMG fica no "Saiba mais". */}
+          <Dica
+            id="dica-pro-rata"
+            curta="A primeira parcela vale do dia em que a obrigação começa ao fim do mês e vence nesse dia, se ele vier depois do vencimento; a última vale do dia 1 ao dia final, e o 13º não entra na proporção."
+          >
+            A planilha da DPMG não tem pro rata: lá, as duas são do mês cheio.
+          </Dica>
+        </>
+      )}
 
       <div className="campos quatro">
         <label className="duplo">

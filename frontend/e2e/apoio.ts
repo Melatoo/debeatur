@@ -333,7 +333,7 @@ export { expect }
 export async function preencherCaso(page: Page) {
   await page.getByLabel('% do salário mínimo').fill('30')
   await page.getByLabel('Primeira parcela').fill('2024-01')
-  await page.getByLabel('Última parcela').fill('2025-06')
+  await page.getByLabel('Última parcela', { exact: true }).fill('2025-06')
   for (const [mes, valor] of [
     ['2024-03', '200,00'],
     ['2024-11', '300,00'],

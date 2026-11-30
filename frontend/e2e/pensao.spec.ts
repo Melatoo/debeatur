@@ -9,7 +9,7 @@ test('pensão em rendimentos com 13º e abatimento vai à API e volta no demonst
   await page.getByLabel('Rendimentos (R$)').fill('3.000,00')
   await page.getByLabel('Incluir o 13º salário').check()
   await page.getByLabel('Primeira parcela').fill('2024-01')
-  await page.getByLabel('Última parcela').fill('2025-06')
+  await page.getByLabel('Última parcela', { exact: true }).fill('2025-06')
   await page.getByRole('button', { name: 'Adicionar abatimento' }).click()
   await page.getByLabel('Data do recebimento').fill('2025-07-10')
   await page.getByLabel('Valor (R$)').fill('500,00')
@@ -51,7 +51,7 @@ test('pensão em valor fixo recusa o primeiro período depois da primeira parcel
   await page.getByLabel('A partir de').fill('2024-03')
   await page.getByLabel('Valor mensal (R$)').fill('500,00')
   await page.getByLabel('Primeira parcela').fill('2024-01')
-  await page.getByLabel('Última parcela').fill('2024-06')
+  await page.getByLabel('Última parcela', { exact: true }).fill('2024-06')
   await page.getByRole('button', { name: 'Calcular', exact: true }).click()
 
   await expect(page.getByText('O primeiro valor começa em 03/2024, depois da primeira parcela (01/2024).').first()).toBeVisible()

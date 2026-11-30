@@ -12,6 +12,7 @@ import br.com.debeatur.core.calculo.Parcela;
 import br.com.debeatur.core.indice.Indice;
 import br.com.debeatur.core.regime.RegimeAtualizacao;
 import br.com.debeatur.indices.SgsClient;
+import com.fasterxml.jackson.annotation.JsonInclude;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -94,9 +95,19 @@ public record DemonstrativoResponse(
      * @param salarioMinimo  salário mínimo vigente no mês; nulo no mês em que a base da pensão não é o
      *                       salário mínimo
      * @param decimoTerceiro se o devido inclui o 13º salário
+     * @param dias           dias devidos no mês, com o pro rata da primeira e da última parcela; nulo
+     *                       no mês cheio
+     * @param diasDoMes      divisor do pro rata (os dias do mês ou 30); nulo no mês cheio
      */
     public record MesPensao(YearMonth mes, BigDecimal salarioMinimo, BigDecimal valorDevido, BigDecimal valorPago,
-                            boolean decimoTerceiro) {
+                            boolean decimoTerceiro,
+                            @JsonInclude(JsonInclude.Include.NON_NULL) Integer dias,
+                            @JsonInclude(JsonInclude.Include.NON_NULL) Integer diasDoMes) {
+
+        /** A fração do mês, como a memória mostra (ex.: "17/31 dias"); nula no mês cheio. */
+        public String fracao() {
+            return dias == null ? null : dias + "/" + diasDoMes + " dias";
+        }
     }
 
     /**

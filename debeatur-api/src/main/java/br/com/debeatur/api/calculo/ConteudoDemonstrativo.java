@@ -5,6 +5,7 @@ import br.com.debeatur.api.calculo.DemonstrativoResponse.MesPensao;
 import br.com.debeatur.api.calculo.RegimeDto.RegraDto;
 import br.com.debeatur.api.calculo.RegimeDto.TipoJuros;
 import br.com.debeatur.core.alimentos.InicioJuros;
+import br.com.debeatur.core.alimentos.ProRata;
 import br.com.debeatur.core.alimentos.RegraRitos;
 import br.com.debeatur.core.alimentos.Rito;
 import br.com.debeatur.core.calculo.BaseHonorarios;
@@ -218,9 +219,14 @@ final class ConteudoDemonstrativo {
         int avulsas = pedido.parcelas() == null ? 0 : pedido.parcelas().size();
         if (pensao != null) {
             campos.put("Pensão", descricaoDaPensao(pensao) + ", com vencimento no dia " + pensao.diaVencimento());
-            campos.put("13º salário", pensao.comDecimoTerceiro() ? "Incluído: a parcela de dezembro vale o dobro" : "Não incluído");
+            campos.put("13º salário", !pensao.comDecimoTerceiro() ? "Não incluído"
+                    : pensao.proRata() == null ? "Incluído: a parcela de dezembro vale o dobro"
+                    : "Incluído: dezembro soma o valor de um mês cheio");
             campos.put("Parcelas", pensao.primeiroMes().format(MES) + " a " + pensao.ultimoMes().format(MES)
                     + (avulsas > 0 ? ", mais " + contar(avulsas, "parcela avulsa", "parcelas avulsas") : ""));
+            if (pensao.proRata() != null) {
+                campos.put("Pro rata", proRata(pensao));
+            }
             campos.put("Juros", pensao.inicioJuros() == InicioJuros.CITACAO
                     ? "Desde a citação (" + data(pensao.citacao()) + ") para as parcelas vencidas antes dela; as seguintes, desde o vencimento"
                     : "Desde o vencimento de cada parcela");
@@ -445,7 +451,19 @@ final class ConteudoDemonstrativo {
             return l.descricao();
         }
         boolean quitada = l.pensao().valorPago().signum() > 0 && l.valorOriginal().signum() <= 0;
-        return l.pensao().mes().format(MES) + (l.pensao().decimoTerceiro() ? " e 13º" : "") + (quitada ? " (quitada)" : "");
+        String fracao = l.pensao().fracao();
+        return l.pensao().mes().format(MES) + (fracao == null ? "" : " (" + fracao + ")")
+                + (l.pensao().decimoTerceiro() ? " e 13º" : "") + (quitada ? " (quitada)" : "");
+    }
+
+    /** "Primeira e última parcela proporcionais aos dias, de 15/03/2024 a 20/06/2024, sobre os dias de cada mês". */
+    private static String proRata(PensaoRequest pensao) {
+        PensaoRequest.ProRataRequest p = pensao.proRata();
+        LocalDate de = pensao.primeiroMes().atDay(p.diaInicial());
+        LocalDate ate = pensao.ultimoMes().atDay(p.diaFinal());
+        return "Primeira e última parcela proporcionais aos dias, de " + data(de) + " a " + data(ate) + ", "
+                + (p.contagem() == ProRata.ContagemDias.MES_COMERCIAL
+                        ? "em mês comercial de 30 dias" : "sobre os dias de cada mês");
     }
 
     /** A posição da primeira coluna com total: o rótulo do subtotal ocupa as anteriores. */
@@ -457,10 +475,23 @@ final class ConteudoDemonstrativo {
         return primeira;
     }
 
+    /** O 13º e o pro rata na explicação do devido; "" sem eles. */
+    private static String explicacaoDoMesDaPensao(PensaoRequest pensao) {
+        if (pensao == null) {
+            return "";
+        }
+        if (pensao.proRata() == null) {
+            return pensao.comDecimoTerceiro() ? " (em dobro em dezembro, com o 13º salário)" : "";
+        }
+        String divisor = pensao.proRata().contagem() == ProRata.ContagemDias.MES_COMERCIAL ? "30" : "os dias do mês";
+        return (pensao.comDecimoTerceiro() ? " (dezembro soma o valor de um mês cheio, com o 13º salário)" : "")
+                + "; na primeira e na última, o valor do mês vezes os dias devidos sobre " + divisor
+                + (pensao.comDecimoTerceiro() ? ", sem tocar no 13º" : "");
+    }
+
     String explicacaoDasColunas() {
         String pensao = resultado.linhas().stream().anyMatch(l -> l.pensao() != null)
-                ? "O devido é o valor da pensão no mês" + (pedido.pensao() != null && pedido.pensao().comDecimoTerceiro()
-                        ? " (em dobro em dezembro, com o 13º salário)" : "")
+                ? "O devido é o valor da pensão no mês" + explicacaoDoMesDaPensao(pedido.pensao())
                         + ", e o pago é abatido antes da correção. "
                 : "";
         return pensao + "O fator de correção é o produto de (1 + variação) do índice em cada mês, do mês do termo inicial "

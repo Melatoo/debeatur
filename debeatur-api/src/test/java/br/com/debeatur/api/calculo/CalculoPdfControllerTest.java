@@ -327,6 +327,31 @@ class CalculoPdfControllerTest {
     }
 
     @Test
+    void trazOProRataNosCriteriosENaMemoria() throws IOException {
+        indicesDaPensao();
+        String pedido = """
+                {"dataBase": "2024-05-15", "aplicarArt523": false,
+                 "regime": {"regras": [{"inicio": "2023-01", "correcao": "INPC", "juros": "TAXA_FIXA", "percentualJurosMensal": 1}]},
+                 "pensao": {"base": "RENDIMENTOS", "percentual": 30, "rendimentos": 3000.00, "decimoTerceiro": true,
+                            "diaVencimento": 10, "primeiroMes": "2023-12", "ultimoMes": "2024-04",
+                            "proRata": {"diaInicial": 15, "diaFinal": 20, "contagem": "MES_COMERCIAL"},
+                            "inicioJuros": "VENCIMENTO"}}
+                """;
+
+        String pdf = texto(post("/api/calculos/pdf", pedido).getResponse().getContentAsByteArray());
+
+        assertThat(pdf)
+                .containsIgnoringWhitespaces("Primeira e última parcela proporcionais aos dias, de 15/12/2023 a"
+                        + " 20/04/2024, em mês comercial de 30 dias")
+                .containsIgnoringWhitespaces("12/2023 (16/30 dias) e 13º")
+                .containsIgnoringWhitespaces("04/2024 (20/30 dias)")
+                .containsIgnoringWhitespaces("Incluído: dezembro soma o valor de um mês cheio")
+                .containsIgnoringWhitespaces("na primeira e na última, o valor do mês vezes os dias devidos sobre 30,"
+                        + " sem tocar no 13º")
+                .doesNotContain("vale o dobro");
+    }
+
+    @Test
     void indicaAsFontesDosIndicesDaPensao() throws IOException {
         indicesDaPensao();
 

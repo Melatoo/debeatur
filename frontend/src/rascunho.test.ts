@@ -115,6 +115,24 @@ describe('rascunho', () => {
     expect(lerRascunho(armazenamento)?.rascunho).toEqual(comMudanca)
   })
 
+  it('abre o rascunho de antes do pro rata com o mês cheio', () => {
+    const armazenamento = armazenamentoEmMemoria()
+    const { proRata, diaInicial, diaFinal, contagemDias, ...pensao } = preenchido.pensao
+    expect([proRata, diaInicial, diaFinal, contagemDias]).toEqual([false, '', '', 'DIAS_DO_MES'])
+    armazenamento.setItem(CHAVE_RASCUNHO, comoTexto({ ...preenchido, pensao }))
+    expect(lerRascunho(armazenamento)?.rascunho).toEqual(preenchido)
+  })
+
+  it('guarda o pro rata', () => {
+    const armazenamento = armazenamentoEmMemoria()
+    const comProRata = {
+      ...preenchido,
+      pensao: { ...preenchido.pensao, proRata: true, diaInicial: '15', diaFinal: '20', contagemDias: 'MES_COMERCIAL' as const },
+    }
+    salvarRascunho(armazenamento, comProRata, 'a')
+    expect(lerRascunho(armazenamento)?.rascunho).toEqual(comProRata)
+  })
+
   it('abre o rascunho de antes da opção do pagamento a maior com o crédito da DPMG', () => {
     const armazenamento = armazenamentoEmMemoria()
     const { pagoAMaiorComoCredito, ...pensao } = preenchido.pensao

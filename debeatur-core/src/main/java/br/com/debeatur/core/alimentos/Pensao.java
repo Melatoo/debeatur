@@ -23,6 +23,12 @@ import java.util.Objects;
  * alimentos da DPMG: é uma parcela só, com o vencimento de dezembro. O dobro é do valor já
  * arredondado. Não há 13º proporcional: dezembro dobra inteiro mesmo que a pensão comece no
  * meio do ano, e a pensão que termina antes de dezembro fica sem 13º.
+ * <p>
+ * Sem {@link ProRata}, toda parcela é do mês cheio, como na planilha da DPMG. Com ele, a primeira
+ * e a última parcela são proporcionais aos dias: o valor do mês comum vezes os dias devidos sobre
+ * os dias do mês, arredondado a duas casas (meio para cima). O 13º não entra na proporção: em
+ * dezembro, soma-se o valor do mês comum inteiro. Se a obrigação começa depois do dia do
+ * vencimento, a primeira parcela vence no dia em que ela começa.
  *
  * @param base           como o título fixou o valor mensal
  * @param diaVencimento  dia do mês em que a parcela vence, de 1 a 31
@@ -31,12 +37,12 @@ import java.util.Objects;
  * @param inicioJuros    termo inicial dos juros fixado no título
  * @param citacao        data da citação; obrigatória se os juros correm desde a citação
  * @param decimoTerceiro se a pensão alcança o 13º salário, pago em dobro em dezembro
+ * @param proRata        dias da primeira e da última parcela; nulo é o mês cheio
  */
 public record Pensao(BasePensao base, int diaVencimento, YearMonth primeiroMes, YearMonth ultimoMes,
-                     InicioJuros inicioJuros, LocalDate citacao, boolean decimoTerceiro) {
+                     InicioJuros inicioJuros, LocalDate citacao, boolean decimoTerceiro, ProRata proRata) {
 
     private static final DateTimeFormatter MES_ANO = DateTimeFormatter.ofPattern("MM/yyyy");
-    private static final BigDecimal DOBRO = BigDecimal.TWO;
 
     public Pensao {
         Objects.requireNonNull(base, "base");
@@ -63,6 +69,15 @@ public record Pensao(BasePensao base, int diaVencimento, YearMonth primeiroMes, 
             inicial = periodos.inicial();
         }
         exigirBaseInicial(inicial, primeiroMes, ultimoMes);
+        if (proRata != null) {
+            proRata.exigirDentro(primeiroMes, ultimoMes);
+        }
+    }
+
+    /** Pensão com todas as parcelas do mês cheio. */
+    public Pensao(BasePensao base, int diaVencimento, YearMonth primeiroMes, YearMonth ultimoMes,
+                  InicioJuros inicioJuros, LocalDate citacao, boolean decimoTerceiro) {
+        this(base, diaVencimento, primeiroMes, ultimoMes, inicioJuros, citacao, decimoTerceiro, null);
     }
 
     /** A base do início da pensão cobre o primeiro mês, e as mudanças dela ficam dentro da pensão. */
@@ -95,8 +110,10 @@ public record Pensao(BasePensao base, int diaVencimento, YearMonth primeiroMes, 
      * @param base                base de cálculo do mês (salário mínimo vigente, rendimentos
      *                            ou valor fixo), conforme {@link BasePensao#base}
      * @param comDecimoTerceiro   se a parcela inclui o 13º salário (dezembro, em dobro)
+     * @param fracao              dias devidos no mês, com o pro rata; nula no mês cheio
      */
-    public record ParcelaDoMes(YearMonth mes, Dinheiro base, boolean comDecimoTerceiro, Parcela parcela) {
+    public record ParcelaDoMes(YearMonth mes, Dinheiro base, boolean comDecimoTerceiro, ProRata.Fracao fracao,
+                               Parcela parcela) {
     }
 
     /** @param salarioMinimo pode ser nulo se a base não usa o salário mínimo */
@@ -109,14 +126,27 @@ public record Pensao(BasePensao base, int diaVencimento, YearMonth primeiroMes, 
         List<ParcelaDoMes> parcelas = new ArrayList<>();
         for (YearMonth mes = primeiroMes; !mes.isAfter(ultimoMes); mes = mes.plusMonths(1)) {
             LocalDate vencimento = vencimento(mes);
+            if (proRata != null && mes.equals(primeiroMes)) {
+                LocalDate inicio = mes.atDay(proRata.diaInicial());
+                vencimento = vencimento.isBefore(inicio) ? inicio : vencimento;
+            }
             boolean com13 = decimoTerceiro && mes.getMonth() == Month.DECEMBER;
+            ProRata.Fracao fracao = proRata == null ? null : proRata.fracao(mes, primeiroMes, ultimoMes);
             Dinheiro mensal = base.valor(mes, salarioMinimo);
-            Dinheiro valor = com13 ? mensal.vezes(DOBRO) : mensal;
-            String descricao = "Alimentos " + mes.format(MES_ANO) + (com13 ? " e 13º salário" : "");
+            Dinheiro doMes = fracao == null ? mensal : proporcional(mensal, fracao);
+            Dinheiro valor = com13 ? doMes.mais(mensal) : doMes;
+            String descricao = "Alimentos " + mes.format(MES_ANO) + (fracao == null ? "" : " (" + fracao + ")")
+                    + (com13 ? " e 13º salário" : "");
             Parcela parcela = new Parcela(descricao, valor, vencimento, inicioJuros(vencimento));
-            parcelas.add(new ParcelaDoMes(mes, base.base(mes, salarioMinimo), com13, parcela));
+            parcelas.add(new ParcelaDoMes(mes, base.base(mes, salarioMinimo), com13, fracao, parcela));
         }
         return parcelas;
+    }
+
+    /** O valor do mês comum vezes os dias devidos sobre os dias do mês, arredondado uma vez só. */
+    private static Dinheiro proporcional(Dinheiro mensal, ProRata.Fracao fracao) {
+        return new Dinheiro(mensal.valor().multiply(BigDecimal.valueOf(fracao.dias()))
+                .divide(BigDecimal.valueOf(fracao.diasDoMes()), Dinheiro.ESCALA, Dinheiro.ARREDONDAMENTO));
     }
 
     /** Vencimento da última parcela, em {@code ultimoMes}. */

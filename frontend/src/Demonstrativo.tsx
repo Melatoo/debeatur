@@ -19,7 +19,7 @@ import { chaveDoPedido } from './recalculo'
 import { FatorMesAMes } from './FatorMesAMes'
 import { LinhaDoTempo } from './LinhaDoTempo'
 import { useAlturaFixa } from './alturaFixa'
-import { descreverPensao } from './pensao'
+import { descreverPensao, descreverProRata } from './pensao'
 import { armazenamentoDoNavegador } from './armazenamento'
 import { INDICES, descreverPeriodo, regrasDoPeriodo } from './regime'
 
@@ -96,7 +96,8 @@ const nomeDaParcela = (l: LinhaDemonstrativo) => {
   if (!l.pensao) return l.descricao
   // com o pagamento a maior como crédito no mês, o saldo fica negativo, e o mês também está pago
   const quitada = l.pensao.valorPago > 0 && l.valorOriginal <= 0
-  return `${mes(l.pensao.mes)}${l.pensao.decimoTerceiro ? ' e 13º' : ''}${quitada ? ' (quitada)' : ''}`
+  const fracao = l.pensao.dias != null ? ` (${l.pensao.dias}/${l.pensao.diasDoMes} dias)` : ''
+  return `${mes(l.pensao.mes)}${fracao}${l.pensao.decimoTerceiro ? ' e 13º' : ''}${quitada ? ' (quitada)' : ''}`
 }
 
 /** Anotação dos juros no vencimento, igual na tela e no texto copiado. */
@@ -517,7 +518,13 @@ export function Demonstrativo({ pedido, resultado, processo, situacao, motivo, a
             </div>
             <div>
               <dt>13º salário</dt>
-              <dd>{pensao.decimoTerceiro ? 'Incluído: a parcela de dezembro vale o dobro' : 'Não incluído'}</dd>
+              <dd>
+                {!pensao.decimoTerceiro
+                  ? 'Não incluído'
+                  : pensao.proRata
+                    ? 'Incluído: dezembro soma o valor de um mês cheio'
+                    : 'Incluído: a parcela de dezembro vale o dobro'}
+              </dd>
             </div>
             <div>
               <dt>Parcelas</dt>
@@ -526,6 +533,12 @@ export function Demonstrativo({ pedido, resultado, processo, situacao, motivo, a
                 {avulsas > 0 && `, mais ${contar(avulsas, 'parcela avulsa', 'parcelas avulsas')}`}
               </dd>
             </div>
+            {pensao.proRata && (
+              <div>
+                <dt>Pro rata</dt>
+                <dd>{descreverProRata(pensao)}</dd>
+              </div>
+            )}
             <div>
               <dt>Juros</dt>
               <dd>
@@ -716,7 +729,16 @@ export function Demonstrativo({ pedido, resultado, processo, situacao, motivo, a
         </details>
       </div>
       <p className="explica-colunas">
-        O devido é o valor da pensão no mês{pensao?.decimoTerceiro ? ', em dobro em dezembro com o 13º' : ''}; o pago é
+        O devido é o valor da pensão no mês
+        {pensao?.decimoTerceiro
+          ? pensao.proRata
+            ? ', com o 13º somando a dezembro o valor de um mês cheio'
+            : ', em dobro em dezembro com o 13º'
+          : ''}
+        {pensao?.proRata
+          ? `, proporcional aos dias na primeira e na última parcela${pensao.decimoTerceiro ? ', sem tocar no 13º' : ''}`
+          : ''}
+        ; o pago é
         abatido antes da correção. O fator acumula a
         correção do vencimento até a data-base, e os juros incidem sobre o saldo corrigido.
       </p>

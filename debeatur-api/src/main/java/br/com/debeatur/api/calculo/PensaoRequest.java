@@ -7,6 +7,7 @@ import br.com.debeatur.core.alimentos.ExcedentePagamento;
 import br.com.debeatur.core.alimentos.InicioJuros;
 import br.com.debeatur.core.alimentos.PagamentosParciais;
 import br.com.debeatur.core.alimentos.Pensao;
+import br.com.debeatur.core.alimentos.ProRata;
 import br.com.debeatur.core.alimentos.RegraRitos;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.validation.Valid;
@@ -39,6 +40,8 @@ import java.util.TreeMap;
  *                       acordo, definitivos); a base dos campos acima vale até a primeira, e as
  *                       mudanças dos rendimentos e os valores fixos dela ficam antes da primeira
  * @param decimoTerceiro se a pensão alcança o 13º salário, que dobra a parcela de dezembro
+ * @param proRata        dias da primeira e da última parcela, proporcionais; nulo é o mês cheio,
+ *                       como na planilha da DPMG e nos cálculos salvos antes da opção
  * @param citacao        obrigatória se {@code inicioJuros} for {@link InicioJuros#CITACAO}
  * @param pagamentos     valores pagos, abatidos da parcela do mesmo mês antes da correção
  * @param excedentePagamento o que fazer com o pagamento maior que a parcela do mês; nulo vale
@@ -56,7 +59,7 @@ import java.util.TreeMap;
  *                       que eles não mudem ao reabrir. A tela manda sempre a regra escolhida, com
  *                       a da DPMG como padrão
  * <p>
- * Os campos da base, das mudanças dos rendimentos e da base, do 13º, dos abatimentos, da regra dos ritos e do
+ * Os campos da base, das mudanças dos rendimentos e da base, do 13º, do pro rata, dos abatimentos, da regra dos ritos e do
  * excedente dos pagamentos são omitidos do JSON quando nulos: uma pensão em salário mínimo sem eles continua gravada no formato 1 dos cálculos salvos,
  * e os pedidos já gravados, que não os têm, são lidos com os padrões acima.
  */
@@ -71,6 +74,7 @@ public record PensaoRequest(
         @NotNull @Min(1) @Max(31) Integer diaVencimento,
         @NotNull YearMonth primeiroMes,
         @NotNull YearMonth ultimoMes,
+        @JsonInclude(JsonInclude.Include.NON_NULL) @Valid ProRataRequest proRata,
         @NotNull InicioJuros inicioJuros,
         LocalDate citacao,
         List<@Valid PagamentoRequest> pagamentos,
@@ -87,6 +91,22 @@ public record PensaoRequest(
         RENDIMENTOS,
         /** Valores fixos por período, sem reajuste. */
         VALOR_FIXO
+    }
+
+    /**
+     * Primeira e última parcela proporcionais aos dias.
+     *
+     * @param diaInicial dia em que a obrigação começa, no primeiro mês; 1 é o mês cheio
+     * @param diaFinal   último dia devido, no último mês; o último dia do mês é o mês cheio
+     * @param contagem   dias corridos sobre os dias do mês, ou mês comercial de 30 dias
+     */
+    public record ProRataRequest(@NotNull @Min(1) @Max(31) Integer diaInicial,
+                                 @NotNull @Min(1) @Max(31) Integer diaFinal,
+                                 @NotNull ProRata.ContagemDias contagem) {
+
+        ProRata paraDominio() {
+            return new ProRata(diaInicial, diaFinal, contagem);
+        }
     }
 
     public record PagamentoRequest(@NotNull YearMonth mes, @NotNull @Positive BigDecimal valor) {
@@ -164,9 +184,10 @@ public record PensaoRequest(
     /** @throws IllegalArgumentException se faltar o dado que a base exige */
     Pensao paraDominio() {
         BasePensao inicial = baseParaDominio();
+        ProRata dias = proRata == null ? null : proRata.paraDominio();
         if (mudancasDaBase().isEmpty()) {
             return new Pensao(inicial, diaVencimento, primeiroMes, ultimoMes, inicioJuros, citacao,
-                    comDecimoTerceiro());
+                    comDecimoTerceiro(), dias);
         }
         TreeMap<YearMonth, BasePensao> mudancas = new TreeMap<>();
         for (MudancaBaseRequest m : mudancasDaBase()) {
@@ -175,7 +196,7 @@ public record PensaoRequest(
             }
         }
         return new Pensao(new BasePensao.PorPeriodos(inicial, mudancas), diaVencimento, primeiroMes, ultimoMes,
-                inicioJuros, citacao, comDecimoTerceiro());
+                inicioJuros, citacao, comDecimoTerceiro(), dias);
     }
 
     private BasePensao baseParaDominio() {

@@ -274,6 +274,17 @@ Acumulada" traz fatores próprios. Em 14/11/2026, salvo onde indicado:
   Debeatur, sem gabarito externo: cada mês usa o valor vigente e segue a mesma conta do valor
   único, que é a coberta pelo `GabaritoRendimentosDecimoTerceiroDpmgTest`.
 - **Valor fixo:** só nos modelos cíveis, em períodos com valor próprio e sem reajuste.
+- **Mês parcial no início ou no fim da pensão** (conferido em 23/11/2026): o gerador só aceita
+  mês e ano no início e no fim do cálculo, então toda parcela é do mês cheio, mesmo com os
+  alimentos fixados ou extintos no meio do mês. O CADEJ simplificado também não tem pro rata.
+  O pro rata da primeira e da última parcela é opção do Debeatur (`ProRata`, #109), sem gabarito
+  externo; o padrão é o mês cheio, como a planilha. Com ele, a parcela é o valor do mês comum
+  vezes os dias devidos sobre os dias do mês, arredondada uma vez a duas casas, e a correção e
+  os juros seguem a conta das demais. Quem calcula escolhe a contagem: dias corridos sobre os
+  dias de cada mês, ou mês comercial de 30 dias, a convenção da planilha ao dividir os juros de
+  1% em agosto/2024 (29/30, divergência 3). O 13º não entra na proporção (soma-se o mês comum
+  inteiro em dezembro, como sem o pro rata), e a primeira parcela não vence antes do dia em que
+  a obrigação começa.
 - **Base que muda no meio do período** (revisional, acordo): o gerador não troca a base nem o
   percentual; quem calcula faz uma planilha por período. Cada linha da planilha só depende do
   mês e do valor devido, então o Debeatur, com a base por períodos, tem que dar as linhas das
