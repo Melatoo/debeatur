@@ -55,11 +55,16 @@ O login usa o usuário do escritório que já está no banco; não crie nem alte
 
 ## Fluxo de trabalho
 
+- As etapas (triagem, plano, implementação, verificação, review, deploy) e o que barra cada uma
+  estão em `docs/fluxo-de-trabalho.md`. O `AGENTS.md` é o ponto de entrada para outros harnesses, e
+  as skills canônicas ficam em `.agents/skills/` (com atalhos em `.claude/skills/`). Os hooks de
+  `.claude/settings.json` pedem a confirmação do dono antes de editar gabarito, migração existente,
+  `.github/` e as regras do agente.
 - Nada de push direto na `main`: tudo passa por PR com o CI verde.
 - Mudanças no `debeatur-core`, na autenticação e na persistência são revisadas linha a linha;
   mantenha esses PRs pequenos.
-- Antes de abrir PR, rode a skill `verify` (`.claude/skills/verify`): ela escolhe as checagens
-  pelo diff, roda o app, faz o review em contexto novo e preenche "Como verifiquei".
+- Antes de abrir PR, rode a skill `verify` (`.agents/skills/verify/SKILL.md`): ela escolhe as
+  checagens pelo diff, roda o app, faz o review em contexto novo e preenche "Como verifiquei".
 
 ## Verificação e review
 
@@ -69,7 +74,7 @@ O dono não lê todo diff. Quem decide quanto ele precisa olhar é o risco da **
 |---|---|---|
 | Baixo | Docs, textos da tela, tokens do design system, testes novos que não mudam valor esperado, Dependabot patch/minor | O Claude faz o merge com o CI verde e nenhum achado Important aberto |
 | Médio | Telas, API, PDF, frontend em geral, `debeatur-indices` | O Claude faz o merge com o CI verde, review sem Important aberto e a evidência no PR (comandos e screenshot do fluxo) |
-| Alto | `MotorCalculo`, `Dinheiro`, `RegimeAtualizacao`, `Juros`, `alimentos/`, valores ou tolerâncias de gabarito, autenticação (`acesso/`, `sessao.ts`), migrações Flyway, `.github/`, `REVIEW.md`, este arquivo, Dependabot major | Só o dono faz o merge, depois de ler linha a linha |
+| Alto | `MotorCalculo`, `Dinheiro`, `RegimeAtualizacao`, `Juros`, `alimentos/`, valores ou tolerâncias de gabarito, autenticação (`acesso/`, `sessao.ts`, `Acesso.tsx`), migrações Flyway, `.github/`, `.claude/`, `.agents/`, `REVIEW.md`, `AGENTS.md`, este arquivo, Dependabot major | Só o dono faz o merge, depois de ler linha a linha |
 
 - Na dúvida entre dois níveis, vale o mais alto. Um PR com arquivos de níveis diferentes fica no
   nível do arquivo mais arriscado.

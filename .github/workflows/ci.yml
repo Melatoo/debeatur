@@ -22,6 +22,8 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
+      - name: Sem double/float no motor
+        run: node .github/scripts/guarda-sem-double.mjs
       - run: ./mvnw -B verify
 
   frontend:
