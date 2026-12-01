@@ -389,17 +389,16 @@ recomendação de limpar em computador compartilhado.
 ## Diferenças com o código atual
 
 Os tokens de cor, tipografia, espaços, fios, raios e larguras (incluindo os tokens `--papel-*` da
-folha A4), a fonte `Newsreader`, o módulo de tema (`frontend/src/tema.ts`), o monograma no
-`favicon.svg`, o App Shell com barra lateral recolhível e alternador de tema, o formulário
-progressivo em cartões, as telas de gestão (`Cálculos salvos` e `Usuários`) na área principal e o
-demonstrativo redesenhado (faixa contínua de KPIs em `Newsreader`, abas sublinhadas acessíveis com
-`Memória`, `Linha do tempo`, `Critérios (art. 524)` e `Prévia A4`, e impressão canônica) já estão
-aplicados. O restante do redesign entra na etapa seguinte deste mesmo trabalho:
+folha A4 e `--marca-painel*`), a fonte `Newsreader`, o módulo de tema (`frontend/src/tema.ts`), o
+monograma no `favicon.svg`, o App Shell com barra lateral recolhível e alternador de tema, o
+formulário progressivo em cartões, as telas de gestão (`Cálculos salvos` e `Usuários`) na área
+principal, o demonstrativo redesenhado (faixa contínua de KPIs em `Newsreader`, abas sublinhadas
+acessíveis com `Memória`, `Linha do tempo`, `Critérios (art. 524)` e `Prévia A4`, e impressão
+canônica) e as telas editoriais divididas de login e convite (`Acesso.tsx`, `Convite.tsx` e
+`MolduraAcesso.tsx`) já estão aplicados. O que ainda difere do alvo (fora deste redesign):
 
-- **Etapa 4 (Login e convite editoriais):** o layout dividido com o painel escuro `--marca-painel`
-  em `Acesso.tsx` e `Convite.tsx`.
-- **Componentes nomeados e impressão avançada (fora deste redesign):** `CabecalhoProcesso`,
-  `Parametros`, `TotalRito`, `TabelaMemoria`, `Procedencia` e `Situacao` ainda vivem dentro do
-  `Demonstrativo.tsx`; na impressão, a tabela ainda sai em 8pt e retrato fixo (sem `@page` paisagem
-  acima de sete colunas, cabeçalho/rodapé de página ou `.marca-pagina` repetida); e o PDF do
-  `debeatur-api` ainda usa Helvetica e paleta própria.
+- **Componentes nomeados do demonstrativo:** `CabecalhoProcesso`, `Parametros`, `TotalRito`,
+  `TabelaMemoria`, `Procedencia` e `Situacao` ainda vivem dentro do `Demonstrativo.tsx`.
+- **Impressão avançada e PDF do servidor:** na impressão do navegador, a tabela ainda sai em 8pt e
+  retrato fixo (sem `@page` paisagem acima de sete colunas, cabeçalho/rodapé de página ou
+  `.marca-pagina` repetida); e o PDF do `debeatur-api` ainda usa Helvetica e paleta própria.

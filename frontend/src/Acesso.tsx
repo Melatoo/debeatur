@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { aoExpirarSessao, buscarSessao, entrar, ErroDaApi, sair, type Sessao } from './api'
 import { Janela } from './Janela'
+import { MolduraAcesso } from './MolduraAcesso'
 import { ContextoSessao, type SessaoAtual } from './sessao'
 
 const mensagem = (e: unknown) => (e instanceof Error ? e.message : String(e))
@@ -50,26 +51,25 @@ export function Acesso({ children }: { children: ReactNode }) {
       return null
     case 'falhou':
       return (
-        <main className="acesso">
-          <Marca />
+        <MolduraAcesso>
           <p className="erro" role="alert">
             Não foi possível verificar a sessão. Confira a conexão e tente de novo.
           </p>
           <button type="button" onClick={tentarDeNovo}>
             Tentar de novo
           </button>
-        </main>
+        </MolduraAcesso>
       )
     case 'anonimo':
       return (
-        <main className="acesso">
-          <Marca />
+        <MolduraAcesso>
           <h2 id="titulo-entrar">Entrar</h2>
+          <p className="dica">Entre com o e-mail e a senha do escritório.</p>
           <FormularioEntrar
             rotulo="titulo-entrar"
             aoEntrar={(sessao) => setEstado({ tipo: 'logado', sessao, expirou: false, geracao: 0 })}
           />
-        </main>
+        </MolduraAcesso>
       )
     case 'logado': {
       const atual: SessaoAtual = {
@@ -108,17 +108,6 @@ export function Acesso({ children }: { children: ReactNode }) {
       )
     }
   }
-}
-
-function Marca() {
-  return (
-    <header className="topo">
-      <div>
-        <h1>Debeatur</h1>
-        <p>Execução de alimentos, do título ao demonstrativo.</p>
-      </div>
-    </header>
-  )
 }
 
 interface PropsEntrar {

@@ -1,4 +1,14 @@
-import { calcularCaso, EMAIL, expect, fixture, preencherCaso, semViolacoes, test } from './apoio.ts'
+import {
+  calcularCaso,
+  EMAIL,
+  EMAIL_CONVIDADA,
+  expect,
+  fixture,
+  preencherCaso,
+  semViolacoes,
+  test,
+  TOKEN_CONVITE,
+} from './apoio.ts'
 
 test('o formulário monta o pedido das respostas gravadas', async ({ page, api }) => {
   await calcularCaso(page)
@@ -160,6 +170,28 @@ test.describe('acessibilidade na tela de celular', () => {
   test('demonstrativo', async ({ page }) => {
     await calcularCaso(page)
     await semViolacoes(page)
+  })
+
+  test('login e convite sem transbordo horizontal em 390px e 375px', async ({ page, api }) => {
+    api.logado = false
+    for (const largura of [390, 375]) {
+      await page.setViewportSize({ width: largura, height: 844 })
+      await page.goto('/')
+      await expect(page.getByRole('heading', { name: 'Entrar' })).toBeVisible()
+      const sobraLogin = await page.evaluate(
+        'document.documentElement.scrollWidth - document.documentElement.clientWidth',
+      )
+      expect(sobraLogin).toBe(0)
+      await semViolacoes(page)
+
+      await page.goto(`/convite#${TOKEN_CONVITE}`)
+      await expect(page.getByLabel('E-mail')).toHaveValue(EMAIL_CONVIDADA)
+      const sobraConvite = await page.evaluate(
+        'document.documentElement.scrollWidth - document.documentElement.clientWidth',
+      )
+      expect(sobraConvite).toBe(0)
+      await semViolacoes(page)
+    }
   })
 })
 
