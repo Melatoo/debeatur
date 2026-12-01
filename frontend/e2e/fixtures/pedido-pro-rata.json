@@ -1,0 +1,19 @@
+{
+  "dataBase": "2024-06-30",
+  "aplicarArt523": false,
+  "parcelas": [],
+  "pensao": {
+    "percentual": "30",
+    "diaVencimento": 10,
+    "primeiroMes": "2024-03",
+    "ultimoMes": "2024-06",
+    "proRata": {
+      "diaInicial": 15,
+      "diaFinal": 20,
+      "contagem": "DIAS_DO_MES"
+    },
+    "inicioJuros": "VENCIMENTO",
+    "citacao": null,
+    "pagamentos": []
+  }
+}
