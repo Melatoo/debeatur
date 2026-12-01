@@ -1,76 +1,216 @@
 /*
- * Tokens do design system do Debeatur: a única lista dos valores de cor da tela e do papel.
+ * Tokens do design system do Debeatur: a única fonte dos valores de cor, tipografia,
+ * espaço, fios, raios e larguras da tela e do papel.
  * As regras de uso de cada um estão em docs/design-system.md.
- * Ordem dos blocos: claro, escuro, impressão. A impressão vem por último para vencer o
- * escuro quando o sistema está em modo escuro e a pessoa aperta Ctrl+P.
+ *
+ * Ordem dos blocos de cor: claro, escuro (automático e manual), impressão.
+ * A impressão vem por último, com especificidade igual ou superior à do tema escuro,
+ * para que Ctrl+P produza papel branco e texto preto mesmo no modo escuro manual ou do sistema.
  */
 
 :root {
-  --fundo: #f3f5f8;
+  /* ---------- Tipografia ---------- */
+  --fonte-titulo: 'Newsreader Variable', Georgia, serif;
+  --fonte-corpo: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --fonte-mono: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, monospace;
+
+  /* ---------- Escala de espaços ---------- */
+  --espaco-1: 4px;
+  --espaco-2: 8px;
+  --espaco-3: 12px;
+  --espaco-4: 16px;
+  --espaco-5: 24px;
+  --espaco-6: 32px;
+  --espaco-7: 48px;
+  --espaco-8: 80px;
+
+  /* ---------- Raios ---------- */
+  --raio-amostra: 3px;
+  --raio-controle: 5px;
+  --raio-cartao: 6px;
+
+  /* ---------- Fios do papel contábil ---------- */
+  --fio-divisao: 1px solid var(--borda);
+  --fio-subtotal: 1px solid var(--texto);
+  --fio-total: 3px double var(--texto);
+  --fio-resultado: 2px solid var(--texto);
+  --fio-vazio: 1px dashed var(--borda-forte);
+
+  /* ---------- Larguras e layout ---------- */
+  --largura-barra: 236px;
+  --largura-barra-recolhida: 56px;
+  --largura-leitura: 72ch;
+  --largura-pagina: 72rem;
+  --largura-coluna-tabela: 6.5rem;
+}
+
+:root,
+:root[data-tema='claro'] {
+  /* Superfícies */
+  --fundo: #f7f6f2;
+  --barra-lateral: #f2f0ea;
   --superficie: #ffffff;
-  --texto: #1a2238;
-  --texto-suave: #535c70;
-  --borda: #d8dee7;
-  --borda-forte: #7d8594;
-  --destaque: #1a2238;
+  --superficie-hover: #eceae3;
+  --poco: #e7e4dc;
+
+  /* Texto */
+  --texto: #171614;
+  --texto-suave: #524e47;
+  --texto-terciario: #625e56;
+
+  /* Bordas */
+  --borda: #e2ded5;
+  --borda-forte: #7a756c;
+
+  /* Marca e ação principal */
+  --destaque: #13443b;
+  --destaque-hover: #0e352e;
   --destaque-texto: #ffffff;
-  --prisao: #721024;
-  --penhora: #2c6878;
-  --sem-rito: #7c8cb0;
-  --erro: #a1260d;
-  --aviso: #7a4b00;
-  --aviso-fundo: #f2ede6;
-  --foco: #1d5bd6;
-  --veu: #1a223866;
+  --destaque-fundo: #e7f0ee;
+
+  /* Ritos (degraus de luminosidade >= 1,7:1 entre prisão, penhora e sem rito) */
+  --prisao: #741223;
+  --prisao-fundo: #f9ebee;
+  --penhora: #256778;
+  --penhora-fundo: #e8f2f5;
+  --sem-rito: #8b867b;
+
+  /* Estado, foco e véu modal */
+  --erro: #9e2211;
+  --aviso: #7a4a00;
+  --aviso-fundo: #f6eedb;
+  --foco: #1a54c8;
+  --veu: #17161466;
+
+  /* Painel editorial escuro (login e convite) */
+  --marca-painel: #132521;
+  --marca-painel-texto: #f2efea;
+  --marca-painel-suave: #a8c0ba;
 
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --fundo: #12151c;
-    --superficie: #1a1f29;
-    --texto: #e7eaf0;
-    --texto-suave: #a3abbb;
-    --borda: #2c3341;
-    --borda-forte: #6e788b;
-    --destaque: #e7eaf0;
-    --destaque-texto: #12151c;
-    --prisao: #f8afba;
-    --penhora: #42a0b1;
-    --sem-rito: #5a6a91;
-    --erro: #f08a72;
+  :root:not([data-tema='claro']) {
+    --fundo: #0f0e0d;
+    --barra-lateral: #141311;
+    --superficie: #181715;
+    --superficie-hover: #23211e;
+    --poco: #0a0908;
+
+    --texto: #f2efea;
+    --texto-suave: #b6b0a6;
+    --texto-terciario: #9d978d;
+
+    --borda: #2c2a26;
+    --borda-forte: #7e786f;
+
+    --destaque: #4abaa5;
+    --destaque-hover: #5ecab6;
+    --destaque-texto: #0b1412;
+    --destaque-fundo: #172b27;
+
+    --prisao: #f9b2be;
+    --prisao-fundo: #2e171b;
+    --penhora: #459db0;
+    --penhora-fundo: #12252c;
+    --sem-rito: #6d685e;
+
+    --erro: #f28b74;
     --aviso: #f0c36b;
-    --aviso-fundo: #2f2f30;
+    --aviso-fundo: #2c2415;
     --foco: #8ab4ff;
-    --veu: #000000a3;
+    --veu: #000000a8;
+
+    --marca-painel: #132521;
+    --marca-painel-texto: #f2efea;
+    --marca-painel-suave: #a8c0ba;
 
     color-scheme: dark;
   }
 }
 
+:root[data-tema='escuro'] {
+  --fundo: #0f0e0d;
+  --barra-lateral: #141311;
+  --superficie: #181715;
+  --superficie-hover: #23211e;
+  --poco: #0a0908;
+
+  --texto: #f2efea;
+  --texto-suave: #b6b0a6;
+  --texto-terciario: #9d978d;
+
+  --borda: #2c2a26;
+  --borda-forte: #7e786f;
+
+  --destaque: #4abaa5;
+  --destaque-hover: #5ecab6;
+  --destaque-texto: #0b1412;
+  --destaque-fundo: #172b27;
+
+  --prisao: #f9b2be;
+  --prisao-fundo: #2e171b;
+  --penhora: #459db0;
+  --penhora-fundo: #12252c;
+  --sem-rito: #6d685e;
+
+  --erro: #f28b74;
+  --aviso: #f0c36b;
+  --aviso-fundo: #2c2415;
+  --foco: #8ab4ff;
+  --veu: #000000a8;
+
+  --marca-painel: #132521;
+  --marca-painel-texto: #f2efea;
+  --marca-painel-suave: #a8c0ba;
+
+  color-scheme: dark;
+}
+
 /*
  * Tema impressao: redefine todas as cores, e não só as do papel. Um token que ficasse de fora
- * herdaria o valor escuro quando o sistema está em modo escuro, e sairia claro sobre papel branco.
+ * herdaria o valor escuro quando o sistema ou o seletor manual está em modo escuro, e sairia
+ * claro sobre papel branco.
  */
 @media print {
-  :root {
+  :root,
+  :root:not([data-tema='claro']),
+  :root[data-tema='claro'],
+  :root[data-tema='escuro'] {
     --fundo: #ffffff;
+    --barra-lateral: #ffffff;
     --superficie: #ffffff;
+    --superficie-hover: #ffffff;
+    --poco: #ffffff;
+
     --texto: #000000;
-    --texto-suave: #444b59;
-    --borda: #c9ced8;
-    --borda-forte: #7d8594;
+    --texto-suave: #47433d;
+    --texto-terciario: #59554e;
+
+    --borda: #ccc8bf;
+    --borda-forte: #7a756c;
+
     --destaque: #000000;
+    --destaque-hover: #000000;
     --destaque-texto: #ffffff;
-    --prisao: #721024;
-    --penhora: #2c6878;
-    --sem-rito: #7c8cb0;
-    --erro: #a1260d;
-    --aviso: #7a4b00;
-    --aviso-fundo: #f2ede6;
-    --foco: #1d5bd6;
+    --destaque-fundo: #f2f5f4;
+
+    --prisao: #741223;
+    --prisao-fundo: #f9ebee;
+    --penhora: #256778;
+    --penhora-fundo: #e8f2f5;
+    --sem-rito: #8b867b;
+
+    --erro: #9e2211;
+    --aviso: #7a4a00;
+    --aviso-fundo: #f6eedb;
+    --foco: #1a54c8;
     --veu: #ffffff00;
+
+    --marca-painel: #ffffff;
+    --marca-painel-texto: #000000;
+    --marca-painel-suave: #47433d;
 
     color-scheme: light;
   }
