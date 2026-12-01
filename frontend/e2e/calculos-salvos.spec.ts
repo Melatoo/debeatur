@@ -5,7 +5,7 @@ const TITULO = 'Alimentos de A. B. C. até 30/06/2025'
 test('a busca acha pelo título e pelo número do processo, com ou sem a máscara', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Cálculos salvos' }).click()
-  const janela = page.getByRole('dialog', { name: 'Cálculos salvos' })
+  const janela = page.getByRole('region', { name: 'Cálculos salvos', exact: true })
   const busca = janela.getByRole('searchbox', { name: 'Buscar' })
   await expect(busca).toBeFocused()
   await expect(janela.getByRole('row')).toHaveCount(3)
@@ -28,7 +28,7 @@ test('a busca acha pelo título e pelo número do processo, com ou sem a máscar
 test('o admin vê quem salvou cada cálculo e busca pelo e-mail', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Cálculos salvos' }).click()
-  const janela = page.getByRole('dialog', { name: 'Cálculos salvos' })
+  const janela = page.getByRole('region', { name: 'Cálculos salvos', exact: true })
   await expect(janela.getByRole('columnheader', { name: 'Salvo por' })).toBeVisible()
   await expect(janela.getByRole('cell', { name: 'caio@escritorio.adv.br' })).toBeVisible()
 
@@ -42,7 +42,7 @@ test('o membro, que só vê os próprios cálculos, não tem a coluna de quem sa
   api.papel = 'MEMBRO'
   await page.goto('/')
   await page.getByRole('button', { name: 'Cálculos salvos' }).click()
-  const janela = page.getByRole('dialog', { name: 'Cálculos salvos' })
+  const janela = page.getByRole('region', { name: 'Cálculos salvos', exact: true })
   await expect(janela.getByRole('row')).toHaveCount(3)
   await expect(janela.getByRole('columnheader', { name: 'Salvo por' })).toHaveCount(0)
   await expect(janela.getByText('pelo e-mail de quem salvou')).toHaveCount(0)
@@ -51,7 +51,7 @@ test('o membro, que só vê os próprios cálculos, não tem a coluna de quem sa
 test('renomear troca o título na lista e no pé do formulário', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Cálculos salvos' }).click()
-  const janela = page.getByRole('dialog', { name: 'Cálculos salvos' })
+  const janela = page.getByRole('region', { name: 'Cálculos salvos', exact: true })
   await janela.getByRole('button', { name: `Abrir ${TITULO}` }).click()
   await expect(page.getByText(`Cálculo salvo “${TITULO}”`)).toBeVisible()
 
@@ -80,7 +80,7 @@ test('renomear troca o título na lista e no pé do formulário', async ({ page 
 test('excluir pede confirmação e, com o cálculo na tela, deixa de tratá-lo como salvo', async ({ page, api }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Cálculos salvos' }).click()
-  const janela = page.getByRole('dialog', { name: 'Cálculos salvos' })
+  const janela = page.getByRole('region', { name: 'Cálculos salvos', exact: true })
   await janela.getByRole('button', { name: `Abrir ${TITULO}` }).click()
   await expect(page.getByRole('button', { name: 'Salvo', exact: true })).toBeDisabled()
 
@@ -112,7 +112,7 @@ test('excluir pede confirmação e, com o cálculo na tela, deixa de tratá-lo c
 test('o Desfazer que devolve um cálculo já excluído refaz os números com os índices de hoje', async ({ page, api }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Cálculos salvos' }).click()
-  const janela = page.getByRole('dialog', { name: 'Cálculos salvos' })
+  const janela = page.getByRole('region', { name: 'Cálculos salvos', exact: true })
   await janela.getByRole('button', { name: `Abrir ${TITULO}` }).click()
   await expect(page.getByRole('button', { name: 'Salvo', exact: true })).toBeDisabled()
   await page.getByRole('button', { name: 'Limpar', exact: true }).click()
@@ -133,7 +133,7 @@ test('o Desfazer que devolve um cálculo já excluído refaz os números com os 
 test('o título vazio acusa no próprio campo, sem esconder a busca', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Cálculos salvos' }).click()
-  const janela = page.getByRole('dialog', { name: 'Cálculos salvos' })
+  const janela = page.getByRole('region', { name: 'Cálculos salvos', exact: true })
   await janela.getByRole('searchbox', { name: 'Buscar' }).fill('alimentos')
   await janela.getByRole('button', { name: `Renomear ${TITULO}` }).click()
   const campo = janela.getByLabel(`Novo título de “${TITULO}”`)
@@ -153,7 +153,7 @@ test('o título vazio acusa no próprio campo, sem esconder a busca', async ({ p
 test('o cabeçalho de cada linha tem só o título e o regime, também ao renomear e ao excluir', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Cálculos salvos' }).click()
-  const janela = page.getByRole('dialog', { name: 'Cálculos salvos' })
+  const janela = page.getByRole('region', { name: 'Cálculos salvos', exact: true })
   // O leitor de tela repete o cabeçalho da linha em cada célula: um controle ali seria lido com cada valor.
   const cabecalho = janela.getByRole('rowheader', { name: new RegExp(TITULO) })
   const semControles = async () => {
@@ -177,7 +177,7 @@ test('o cabeçalho de cada linha tem só o título e o regime, também ao renome
 test('o PDF de um cálculo excluído em outra janela avisa e deixa de tratá-lo como salvo', async ({ page, api }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Cálculos salvos' }).click()
-  const janela = page.getByRole('dialog', { name: 'Cálculos salvos' })
+  const janela = page.getByRole('region', { name: 'Cálculos salvos', exact: true })
   await janela.getByRole('button', { name: `Abrir ${TITULO}` }).click()
   await expect(page.getByRole('button', { name: 'Salvo', exact: true })).toBeDisabled()
 

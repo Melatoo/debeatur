@@ -1,6 +1,6 @@
-/* Os tokens (--fundo, --texto, …) estão em estilo/tokens.css. */
+/* Os tokens (--fundo, --texto, --fonte-corpo, …) estão em estilo/tokens.css. */
 :root {
-  font-family: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  font-family: var(--fonte-corpo);
   font-size: 100%;
   line-height: 1.5;
   color: var(--texto);
@@ -16,6 +16,7 @@
 body {
   margin: 0;
   background: var(--fundo);
+  color: var(--texto);
 }
 
 ::selection {

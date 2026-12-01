@@ -1,4 +1,14 @@
-import { calcularCaso, EMAIL, expect, fixture, preencherCaso, semViolacoes, test } from './apoio.ts'
+import {
+  calcularCaso,
+  EMAIL,
+  EMAIL_CONVIDADA,
+  expect,
+  fixture,
+  preencherCaso,
+  semViolacoes,
+  test,
+  TOKEN_CONVITE,
+} from './apoio.ts'
 
 test('o formulário monta o pedido das respostas gravadas', async ({ page, api }) => {
   await calcularCaso(page)
@@ -63,6 +73,45 @@ for (const [tema, nome] of [
       await semViolacoes(page)
     })
 
+    test('abas do demonstrativo: Memória, Linha do tempo, Critérios e Prévia A4', async ({ page }) => {
+      await calcularCaso(page)
+
+      const abas = page.getByRole('tablist', { name: 'Seções do demonstrativo' })
+      const abaMemoria = abas.getByRole('tab', { name: /^Memória/ })
+      const abaLinha = abas.getByRole('tab', { name: 'Linha do tempo' })
+      const abaCriterios = abas.getByRole('tab', { name: 'Critérios (art. 524)' })
+      const abaPrevia = abas.getByRole('tab', { name: 'Prévia A4' })
+
+      await expect(abaMemoria).toHaveAttribute('aria-selected', 'true')
+      await expect(page.locator('#tabela-prisao')).toBeVisible()
+      await semViolacoes(page)
+
+      // Navegação por teclado (setas) entre as abas
+      await abaMemoria.focus()
+      await page.keyboard.press('ArrowRight')
+      await expect(abaLinha).toBeFocused()
+      await expect(abaLinha).toHaveAttribute('aria-selected', 'true')
+      await expect(page.locator('.linha-do-tempo')).toBeVisible()
+      await semViolacoes(page)
+
+      await page.keyboard.press('ArrowRight')
+      await expect(abaCriterios).toBeFocused()
+      await expect(abaCriterios).toHaveAttribute('aria-selected', 'true')
+      await expect(page.locator('.parametros')).toBeVisible()
+      await expect(page.getByText('Segredo de justiça (art. 189, II, do CPC)').first()).toBeVisible()
+      await semViolacoes(page)
+
+      await page.keyboard.press('End')
+      await expect(abaPrevia).toBeFocused()
+      await expect(abaPrevia).toHaveAttribute('aria-selected', 'true')
+      await expect(page.locator('.folha-a4')).toBeVisible()
+      await semViolacoes(page)
+
+      await page.keyboard.press('Home')
+      await expect(abaMemoria).toBeFocused()
+      await expect(abaMemoria).toHaveAttribute('aria-selected', 'true')
+    })
+
     test('demonstrativo desatualizado pelo índice que não saiu', async ({ page, api }) => {
       await calcularCaso(page)
       api.calculo = { status: 422, arquivo: 'serie-indisponivel.json' }
@@ -91,10 +140,10 @@ for (const [tema, nome] of [
       await semViolacoes(page)
     })
 
-    test('janela dos cálculos salvos', async ({ page }) => {
+    test('tela dos cálculos salvos', async ({ page }) => {
       await page.goto('/')
       await page.getByRole('button', { name: 'Cálculos salvos' }).click()
-      await expect(page.getByRole('dialog').getByText('Alimentos de A. B. C. até 30/06/2025')).toBeVisible()
+      await expect(page.getByRole('region', { name: 'Cálculos salvos', exact: true }).getByText('Alimentos de A. B. C. até 30/06/2025')).toBeVisible()
       await semViolacoes(page)
     })
 
@@ -122,4 +171,57 @@ test.describe('acessibilidade na tela de celular', () => {
     await calcularCaso(page)
     await semViolacoes(page)
   })
+
+  test('login e convite sem transbordo horizontal em 390px e 375px', async ({ page, api }) => {
+    api.logado = false
+    for (const largura of [390, 375]) {
+      await page.setViewportSize({ width: largura, height: 844 })
+      await page.goto('/')
+      await expect(page.getByRole('heading', { name: 'Entrar' })).toBeVisible()
+      const sobraLogin = await page.evaluate(
+        'document.documentElement.scrollWidth - document.documentElement.clientWidth',
+      )
+      expect(sobraLogin).toBe(0)
+      await semViolacoes(page)
+
+      await page.goto(`/convite#${TOKEN_CONVITE}`)
+      await expect(page.getByLabel('E-mail')).toHaveValue(EMAIL_CONVIDADA)
+      const sobraConvite = await page.evaluate(
+        'document.documentElement.scrollWidth - document.documentElement.clientWidth',
+      )
+      expect(sobraConvite).toBe(0)
+      await semViolacoes(page)
+    }
+  })
+})
+
+test('barra lateral recolhível, alternador de tema e bloco Processo colapsável', async ({ page }) => {
+  await page.goto('/')
+  // Processo começa recolhido quando vazio
+  await expect(page.getByLabel('Número do processo')).toBeHidden()
+
+  // Recolher barra lateral mantém os controles acessíveis e sem violações
+  const botaoRecolher = page.getByRole('button', { name: 'Recolher barra lateral' })
+  await expect(botaoRecolher).toHaveAttribute('aria-expanded', 'true')
+  await botaoRecolher.click()
+  await expect(page.getByRole('button', { name: 'Expandir barra lateral' })).toHaveAttribute('aria-expanded', 'false')
+
+  // Alternar tema manualmente para escuro e persistir ao recarregar
+  await page.getByRole('button', { name: 'Tema escuro' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-tema', 'escuro')
+  await expect(page.getByRole('button', { name: 'Tema claro' })).toBeVisible()
+  await semViolacoes(page)
+
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-tema', 'escuro')
+  await expect(page.getByRole('button', { name: 'Expandir barra lateral' })).toHaveAttribute('aria-expanded', 'false')
+
+  // Abrir cálculo salvo com processo expande o bloco Processo automaticamente
+  await page.getByRole('button', { name: 'Cálculos salvos' }).click()
+  await page
+    .getByRole('region', { name: 'Cálculos salvos', exact: true })
+    .getByRole('button', { name: 'Abrir Alimentos de A. B. C. até 30/06/2025' })
+    .click()
+  await expect(page.getByLabel('Número do processo')).toBeVisible()
+  await expect(page.getByLabel('Número do processo')).toHaveValue('5001234-56.2024.8.13.0024')
 })

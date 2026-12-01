@@ -342,7 +342,11 @@ export async function preencherCaso(page: Page) {
     await page.getByLabel('Mês da parcela').last().fill(mes)
     await page.getByLabel('Valor pago (R$)').last().fill(valor)
   }
-  await page.getByLabel('Número do processo').fill('5001234-56.2024.8.13.0024')
+  const campoProcesso = page.getByLabel('Número do processo')
+  if (!(await campoProcesso.isVisible())) {
+    await page.locator('details.bloco-processo > summary').click()
+  }
+  await campoProcesso.fill('5001234-56.2024.8.13.0024')
   await page.getByLabel('Juízo').fill('2ª Vara de Família de Belo Horizonte')
   await page.getByLabel('Exequente').fill('A. B. C., representada por D. B. C.')
   await page.getByLabel('Executado').fill('E. F. C.')

@@ -11,7 +11,7 @@ test('o membro não vê a gestão de usuários', async ({ page, api }) => {
 test('o admin convida, vê o convite pendente e reenvia o vencido', async ({ page, api }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Usuários' }).click()
-  const janela = page.getByRole('dialog', { name: 'Usuários' })
+  const janela = page.getByRole('region', { name: 'Usuários', exact: true })
   await expect(janela.getByLabel('E-mail')).toBeFocused()
 
   // o e-mail sem domínio nem chega à API
@@ -49,7 +49,7 @@ test('o admin convida, vê o convite pendente e reenvia o vencido', async ({ pag
 test('convidar um e-mail que já tem conta mostra o motivo da API', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Usuários' }).click()
-  const janela = page.getByRole('dialog', { name: 'Usuários' })
+  const janela = page.getByRole('region', { name: 'Usuários', exact: true })
 
   await janela.getByLabel('E-mail').fill('caio@escritorio.adv.br')
   await janela.getByRole('button', { name: 'Enviar convite' }).click()
@@ -64,7 +64,7 @@ test('convidar um e-mail que já tem conta mostra o motivo da API', async ({ pag
 test('o mesmo e-mail inválido duas vezes volta o foco ao campo nas duas', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Usuários' }).click()
-  const janela = page.getByRole('dialog', { name: 'Usuários' })
+  const janela = page.getByRole('region', { name: 'Usuários', exact: true })
   const campo = janela.getByLabel('E-mail')
 
   await campo.fill('bia')
@@ -82,7 +82,7 @@ test('quem perde o admin leva junto os convites que fez', async ({ page, api }) 
   api.usuarios.find((u) => u.id === 'u-caio')!.papel = 'ADMIN'
   await page.goto('/')
   await page.getByRole('button', { name: 'Usuários' }).click()
-  const janela = page.getByRole('dialog', { name: 'Usuários' })
+  const janela = page.getByRole('region', { name: 'Usuários', exact: true })
   await expect(janela.getByRole('row', { name: /davi@/ })).toBeVisible()
 
   await janela.getByRole('button', { name: 'Tornar membro: caio@escritorio.adv.br' }).click()
@@ -96,7 +96,7 @@ test('quem perde o admin leva junto os convites que fez', async ({ page, api }) 
 test('cancelar um convite que já não estava pendente atualiza a lista em vez de dar erro', async ({ page, api }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Usuários' }).click()
-  const janela = page.getByRole('dialog', { name: 'Usuários' })
+  const janela = page.getByRole('region', { name: 'Usuários', exact: true })
   await expect(janela.getByRole('row', { name: /davi@/ })).toBeVisible()
   // aceito ou cancelado em outra janela depois que esta abriu
   api.convites = []
@@ -120,7 +120,7 @@ test('cancelar um convite que já não estava pendente atualiza a lista em vez d
 test('o admin muda o perfil e desativa depois de confirmar, mas não mexe no próprio acesso', async ({ page, api }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Usuários' }).click()
-  const lista = page.getByRole('dialog', { name: 'Usuários' }).getByRole('region', { name: 'Usuários do escritório' })
+  const lista = page.getByRole('region', { name: 'Usuários', exact: true }).getByRole('region', { name: 'Usuários do escritório' })
 
   const ana = lista.getByRole('row', { name: /ana@/ })
   await expect(ana).toContainText('Outro admin muda o seu acesso.')
@@ -200,7 +200,7 @@ for (const [tema, nome] of [
     test('janela de usuários com convite vencido e confirmação', async ({ page }) => {
       await page.goto('/')
       await page.getByRole('button', { name: 'Usuários' }).click()
-      const janela = page.getByRole('dialog', { name: 'Usuários' })
+      const janela = page.getByRole('region', { name: 'Usuários', exact: true })
       await janela.getByRole('button', { name: 'Desativar caio@escritorio.adv.br' }).click()
       await expect(janela.getByRole('group', { name: /Desativar caio/ })).toBeVisible()
       await semViolacoes(page)

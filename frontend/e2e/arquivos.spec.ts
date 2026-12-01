@@ -29,7 +29,7 @@ test('no celular, as ações do demonstrativo quebram a linha em vez de rolar a 
 test('a planilha de um cálculo salvo vem do snapshot dele', async ({ page, api }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Cálculos salvos' }).click()
-  await page.getByRole('dialog', { name: 'Cálculos salvos' }).getByRole('button', { name: `Abrir ${TITULO}` }).click()
+  await page.getByRole('region', { name: 'Cálculos salvos', exact: true }).getByRole('button', { name: `Abrir ${TITULO}` }).click()
   await expect(page.getByRole('button', { name: 'Salvo', exact: true })).toBeDisabled()
 
   const download = page.waitForEvent('download')

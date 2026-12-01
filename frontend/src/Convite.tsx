@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { aceitarConvite, consultarConvite, entrar, ErroDaApi, type ConviteAberto } from './api'
 import { MensagemErro } from './Campo'
+import { MolduraAcesso } from './MolduraAcesso'
 import { problemaDaSenha, tokenDoLink } from './gestaoUsuarios'
 
 const mensagem = (e: unknown) => (e instanceof Error ? e.message : String(e))
@@ -51,13 +52,7 @@ export function PaginaConvite() {
   }, [token, tentativa])
 
   return (
-    <main className="acesso">
-      <header className="topo">
-        <div>
-          <h1>Debeatur</h1>
-          <p>Execução de alimentos, do título ao demonstrativo.</p>
-        </div>
-      </header>
+    <MolduraAcesso>
       <h2 id="titulo-convite">Criar a senha</h2>
       {estado.tipo === 'abrindo' && <p role="status">Abrindo o convite…</p>}
       {estado.tipo === 'invalido' && (
@@ -93,7 +88,7 @@ export function PaginaConvite() {
           aoInvalidar={(motivo) => setEstado({ tipo: 'invalido', motivo })}
         />
       )}
-    </main>
+    </MolduraAcesso>
   )
 }
 
