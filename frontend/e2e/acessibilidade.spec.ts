@@ -91,10 +91,10 @@ for (const [tema, nome] of [
       await semViolacoes(page)
     })
 
-    test('janela dos cálculos salvos', async ({ page }) => {
+    test('tela dos cálculos salvos', async ({ page }) => {
       await page.goto('/')
       await page.getByRole('button', { name: 'Cálculos salvos' }).click()
-      await expect(page.getByRole('dialog').getByText('Alimentos de A. B. C. até 30/06/2025')).toBeVisible()
+      await expect(page.getByRole('region', { name: 'Cálculos salvos', exact: true }).getByText('Alimentos de A. B. C. até 30/06/2025')).toBeVisible()
       await semViolacoes(page)
     })
 
@@ -122,4 +122,35 @@ test.describe('acessibilidade na tela de celular', () => {
     await calcularCaso(page)
     await semViolacoes(page)
   })
+})
+
+test('barra lateral recolhível, alternador de tema e bloco Processo colapsável', async ({ page }) => {
+  await page.goto('/')
+  // Processo começa recolhido quando vazio
+  await expect(page.getByLabel('Número do processo')).toBeHidden()
+
+  // Recolher barra lateral mantém os controles acessíveis e sem violações
+  const botaoRecolher = page.getByRole('button', { name: 'Recolher barra lateral' })
+  await expect(botaoRecolher).toHaveAttribute('aria-expanded', 'true')
+  await botaoRecolher.click()
+  await expect(page.getByRole('button', { name: 'Expandir barra lateral' })).toHaveAttribute('aria-expanded', 'false')
+
+  // Alternar tema manualmente para escuro e persistir ao recarregar
+  await page.getByRole('button', { name: 'Tema escuro' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-tema', 'escuro')
+  await expect(page.getByRole('button', { name: 'Tema claro' })).toBeVisible()
+  await semViolacoes(page)
+
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-tema', 'escuro')
+  await expect(page.getByRole('button', { name: 'Expandir barra lateral' })).toHaveAttribute('aria-expanded', 'false')
+
+  // Abrir cálculo salvo com processo expande o bloco Processo automaticamente
+  await page.getByRole('button', { name: 'Cálculos salvos' }).click()
+  await page
+    .getByRole('region', { name: 'Cálculos salvos', exact: true })
+    .getByRole('button', { name: 'Abrir Alimentos de A. B. C. até 30/06/2025' })
+    .click()
+  await expect(page.getByLabel('Número do processo')).toBeVisible()
+  await expect(page.getByLabel('Número do processo')).toHaveValue('5001234-56.2024.8.13.0024')
 })

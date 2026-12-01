@@ -45,12 +45,26 @@ interface PropsLista {
   aoExcluir: (id: string) => void
 }
 
-/** A lista dos cálculos salvos, buscada de novo a cada vez que a janela abre. */
+/** A lista dos cálculos salvos, exibida na área principal e recarregada a cada abertura. */
 export function ListaCalculosSalvos({ aberta, aoFechar, ...acoes }: PropsLista) {
+  if (!aberta) return null
   return (
-    <Janela id="titulo-calculos-salvos" titulo="Cálculos salvos" aberta={aberta} aoFechar={aoFechar}>
+    <section className="painel-gestao" role="region" aria-labelledby="titulo-calculos-salvos">
+      <header className="cabecalho-gestao">
+        <div className="cabecalho-gestao-texto">
+          <h2 id="titulo-calculos-salvos">Cálculos salvos</h2>
+          <p className="dica">
+            Abrir mostra o demonstrativo com os índices do dia em que foi salvo. Atualizar leva a data-base ao fim do
+            mês anterior, estende até lá a pensão que ainda corria e recalcula com os índices de hoje. Duplicar traz só
+            o formulário, para um caso parecido.
+          </p>
+        </div>
+        <button type="button" className="secundario" onClick={aoFechar}>
+          Fechar
+        </button>
+      </header>
       <ConteudoLista {...acoes} />
-    </Janela>
+    </section>
   )
 }
 
@@ -81,18 +95,19 @@ function ConteudoLista({ aoEscolher, aoRenomear, aoExcluir }: Omit<PropsLista, '
   useEffect(() => {
     const controle = new AbortController()
     sinal.current = controle.signal
+    document.getElementById(ID_BUSCA)?.focus()
     return () => controle.abort()
   }, [])
 
   // Se o controle não está mais na tela (a busca escondeu a linha, a lista esvaziou), o foco vai
-  // para a busca e, sem ela, para o Fechar, em vez de cair no corpo da janela.
+  // para a busca e, sem ela, para o Fechar, em vez de cair no corpo da página.
   const raiz = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (focar.current === null) return
     const alvo =
       document.getElementById(focar.current) ??
       document.getElementById(ID_BUSCA) ??
-      raiz.current?.closest('dialog')?.querySelector<HTMLElement>('.cabecalho-janela button')
+      raiz.current?.closest('.painel-gestao')?.querySelector<HTMLElement>('.cabecalho-gestao button')
     // Como no `Campo`: se o foco já está no alvo (Enter no título vazio), sai e volta, senão o leitor
     // de tela não relê o campo com a mensagem de erro.
     if (alvo && document.activeElement === alvo) alvo.blur()
@@ -210,10 +225,11 @@ function ConteudoLista({ aoEscolher, aoRenomear, aoExcluir }: Omit<PropsLista, '
     }
   }
 
-  /** Esc no campo do título desiste da edição, em vez de fechar a janela. */
+  /** Esc no campo do título desiste da edição sem sair da lista. */
   function teclaNoTitulo(evento: KeyboardEvent, id: string) {
     if (evento.key !== 'Escape') return
     evento.preventDefault()
+    evento.stopPropagation()
     cancelarEdicao(id)
   }
 
@@ -223,13 +239,9 @@ function ConteudoLista({ aoEscolher, aoRenomear, aoExcluir }: Omit<PropsLista, '
 
   return (
     <div ref={raiz} className="lista-salvos">
-      <p className="dica">
-        Abrir mostra o demonstrativo com os índices do dia em que foi salvo. Atualizar leva a data-base ao fim do mês
-        anterior, estende até lá a pensão que ainda corria e recalcula com os índices de hoje. Duplicar traz só o formulário, para um caso parecido.
-      </p>
       {/* Já na abertura, para receber o foco; some só quando não há o que buscar. */}
       {!erroLista && lista?.length !== 0 && (
-        <div className="busca-salvos">
+        <div className="cartao-gestao busca-salvos">
           <label htmlFor={ID_BUSCA}>Buscar</label>
           <input
             id={ID_BUSCA}
@@ -266,7 +278,8 @@ function ConteudoLista({ aoEscolher, aoRenomear, aoExcluir }: Omit<PropsLista, '
         </p>
       )}
       {achados && achados.length > 0 && (
-        <div className="rolagem" tabIndex={0} role="region" aria-label="Lista de cálculos salvos">
+        <div className="cartao-gestao cartao-tabela">
+          <div className="rolagem" tabIndex={0} role="region" aria-label="Lista de cálculos salvos">
           <table className="tabela-salvos" role="table">
             <caption className="sr-only">Cálculos salvos, do mais recente para o mais antigo</caption>
             <thead role="rowgroup">
@@ -424,6 +437,7 @@ function ConteudoLista({ aoEscolher, aoRenomear, aoExcluir }: Omit<PropsLista, '
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       )}
     </div>

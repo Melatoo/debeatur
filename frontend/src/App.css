@@ -1,4 +1,9 @@
 /*
+ * Estilos da aplicação Debeatur.
+ * Todos os valores de cor, fonte, espaço, fio, raio e largura vêm de estilo/tokens.css.
+ */
+
+/*
  * A faixa de situação fica parada no topo da página enquanto ela rola; o scroll-padding reserva a
  * altura dela (medida em useAlturaFixa) para o foco nunca parar por baixo da faixa.
  */
@@ -6,52 +11,288 @@ html {
   scroll-padding-top: var(--altura-situacao, 0px);
 }
 
-main {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 32px 16px 80px;
+/* ---------- App Shell e barra lateral ---------- */
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
-/* ---------- Topo ---------- */
+.barra-lateral {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3) var(--espaco-4);
+  background: var(--barra-lateral);
+  border-bottom: var(--fio-divisao);
+}
+
+.topo-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-width: 0;
+}
+
+.monograma {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--espaco-6);
+  height: var(--espaco-6);
+  border-radius: var(--raio-cartao);
+  background: var(--destaque);
+  color: var(--destaque-texto);
+  font-family: var(--fonte-titulo);
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.marca-nome {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--texto);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.botao-recolher {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--espaco-6);
+  height: var(--espaco-6);
+  padding: var(--espaco-1);
+  border: 1px solid transparent;
+  border-radius: var(--raio-controle);
+  background: transparent;
+  color: var(--texto-suave);
+}
+
+.botao-recolher:hover {
+  background: var(--superficie-hover);
+  border-color: transparent;
+  color: var(--texto);
+}
+
+.nav-principal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: 36px;
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px solid transparent;
+  border-radius: var(--raio-controle);
+  background: transparent;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.nav-item svg {
+  flex: none;
+}
+
+.nav-item:hover {
+  background: var(--superficie-hover);
+  border-color: transparent;
+  color: var(--texto);
+}
+
+.nav-item.ativo {
+  background: var(--destaque-fundo);
+  color: var(--destaque);
+  font-weight: 600;
+}
+
+.nav-item.ativo:hover {
+  background: var(--destaque-fundo);
+  color: var(--destaque);
+}
+
+.rodape-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  padding-top: var(--espaco-2);
+  border-top: var(--fio-divisao);
+}
+
+.sessao-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-width: 0;
+}
+
+.sessao-email {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+  overflow-wrap: anywhere;
+}
+
+.erro-sair {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.area-principal {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--espaco-4) var(--espaco-4) var(--espaco-8);
+}
+
+.area-calculo[hidden] {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .app-shell {
+    display: grid;
+    grid-template-columns: var(--largura-barra) minmax(0, 1fr);
+  }
+
+  .app-shell.recolhida {
+    grid-template-columns: var(--largura-barra-recolhida) minmax(0, 1fr);
+  }
+
+  .barra-lateral {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+    padding: var(--espaco-4) var(--espaco-3);
+    gap: var(--espaco-5);
+    border-bottom: 0;
+    border-right: var(--fio-divisao);
+    overflow-y: auto;
+  }
+
+  .botao-recolher {
+    display: inline-flex;
+  }
+
+  .nav-principal {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: var(--espaco-1);
+  }
+
+  .nav-item {
+    width: 100%;
+  }
+
+  .rodape-barra {
+    margin-top: auto;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    padding-top: var(--espaco-3);
+    gap: var(--espaco-2);
+  }
+
+  .sessao-barra {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--espaco-1);
+  }
+
+  .sessao-email {
+    padding: var(--espaco-1) var(--espaco-3) 0;
+  }
+
+  .erro-sair {
+    padding: 0 var(--espaco-3);
+  }
+
+  .area-principal {
+    padding: var(--espaco-5) var(--espaco-6) var(--espaco-8);
+  }
+
+  /* Sidebar recolhida: rótulos continuam acessíveis sem ocupar largura visual. */
+  .app-shell.recolhida .barra-lateral {
+    padding: var(--espaco-4) var(--espaco-2);
+    align-items: center;
+  }
+
+  .app-shell.recolhida .topo-barra {
+    flex-direction: column;
+    gap: var(--espaco-2);
+  }
+
+  .app-shell.recolhida .marca-nome,
+  .app-shell.recolhida .nav-rotulo,
+  .app-shell.recolhida .sessao-email {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .app-shell.recolhida .nav-principal,
+  .app-shell.recolhida .rodape-barra,
+  .app-shell.recolhida .sessao-barra {
+    align-items: center;
+  }
+
+  .app-shell.recolhida .nav-item {
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: var(--espaco-2);
+  }
+}
+
+/* ---------- Cabeçalho de Acesso e Convite ---------- */
 
 .topo {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 8px 16px;
-  margin-bottom: 8px;
-}
-
-.topo button {
-  flex: none;
-  padding: 4px 12px;
-  font-size: 0.9rem;
-}
-
-.acoes-topo {
-  display: flex;
-  flex: none;
-  gap: 8px;
-}
-
-/* Quem está logado, embaixo do título: uma linha que não disputa espaço com os botões. */
-.topo .sessao-email {
-  flex-basis: 100%;
-  margin: 0;
-  font-size: 0.8rem;
-  overflow-wrap: anywhere;
-}
-
-.topo .erro {
-  flex-basis: 100%;
-  margin: 0;
+  gap: var(--espaco-2) var(--espaco-4);
+  margin-bottom: var(--espaco-2);
 }
 
 .topo h1 {
   margin: 0;
+  font-family: var(--fonte-titulo);
   font-size: 1.75rem;
-  font-weight: 750;
+  font-weight: 600;
   letter-spacing: -0.01em;
 }
 
@@ -60,13 +301,13 @@ main {
   color: var(--texto-suave);
 }
 
-/* ---------- Formulário ---------- */
+/* ---------- Formulário progressivo ---------- */
 
 /*
  * Os grids do formulário e do demonstrativo respondem à largura da própria coluna, e não à da
  * tela: em duas colunas, o formulário é estreito mesmo num monitor largo.
  */
-form {
+.formulario-calculo {
   max-width: 880px;
   container: formulario / inline-size;
 }
@@ -82,56 +323,135 @@ form {
 }
 
 .bloco {
-  padding: 24px 0 8px;
-  border-top: 1px solid var(--borda);
-  margin-top: 24px;
+  background: var(--superficie);
+  border: var(--fio-divisao);
+  border-radius: var(--raio-cartao);
+  padding: var(--espaco-5);
+  margin-top: var(--espaco-4);
 }
 
 .bloco:first-child {
-  margin-top: 16px;
+  margin-top: 0;
 }
 
-h2 {
-  font-size: 1.2rem;
-  font-weight: 700;
-  margin: 0 0 14px;
+.bloco-cabecalho {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  margin-bottom: var(--espaco-3);
 }
 
-h3 {
-  font-size: 1rem;
-  font-weight: 700;
-  margin: 24px 0 10px;
-}
-
-details.bloco > summary {
-  cursor: pointer;
-  margin-bottom: 14px;
-}
-
-details.bloco > summary h2 {
-  display: inline;
+.bloco-cabecalho h2 {
   margin: 0;
 }
 
-details.bloco:not([open]) {
-  padding-bottom: 16px;
+.bloco-resumo {
+  font-size: 0.85rem;
+  color: var(--texto-terciario);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.badge-opcional {
+  flex: none;
+  padding: 2px var(--espaco-2);
+  border: var(--fio-divisao);
+  border-radius: var(--raio-controle);
+  background: var(--fundo);
+  color: var(--texto-suave);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+h2 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 0 0 var(--espaco-3);
+}
+
+h3 {
+  font-size: 0.975rem;
+  font-weight: 700;
+  margin: var(--espaco-5) 0 var(--espaco-2);
+}
+
+details.bloco-colapsavel {
+  padding: 0;
+}
+
+details.bloco-colapsavel > summary.bloco-sumario {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: var(--espaco-4) var(--espaco-5);
+  cursor: pointer;
+  list-style: none;
+  border-radius: var(--raio-cartao);
+}
+
+details.bloco-colapsavel > summary.bloco-sumario::-webkit-details-marker {
+  display: none;
+}
+
+details.bloco-colapsavel > summary.bloco-sumario:hover {
+  background: var(--superficie-hover);
+}
+
+details.bloco-colapsavel > summary.bloco-sumario h2 {
+  flex: none;
+  margin: 0;
+}
+
+.bloco-sumario-meta {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-width: 0;
+  max-width: 60%;
+}
+
+.icone-chevron {
+  flex: none;
+  color: var(--texto-suave);
+}
+
+details.bloco-colapsavel[open] > summary.bloco-sumario {
+  border-bottom: var(--fio-divisao);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+details.bloco-colapsavel[open] > summary.bloco-sumario .icone-chevron {
+  transform: rotate(180deg);
+}
+
+.bloco-corpo {
+  padding: var(--espaco-4) var(--espaco-5) var(--espaco-5);
+}
+
+.bloco-corpo > .dica:first-child {
+  margin-top: 0;
 }
 
 label {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  font-size: 0.9rem;
+  gap: var(--espaco-1);
+  font-size: 0.875rem;
   color: var(--texto-suave);
 }
 
 label.checkbox {
   flex-direction: row;
   align-items: center;
-  gap: 10px;
+  gap: var(--espaco-3);
   color: var(--texto);
-  font-size: 0.95rem;
-  margin: 10px 0 4px;
+  font-size: 0.925rem;
+  margin: var(--espaco-3) 0 var(--espaco-1);
 }
 
 label.checkbox input {
@@ -145,10 +465,10 @@ input,
 select,
 textarea {
   font: inherit;
-  font-size: 1rem;
-  padding: 8px 10px;
+  font-size: 0.975rem;
+  padding: var(--espaco-2) var(--espaco-3);
   border: 1px solid var(--borda-forte);
-  border-radius: 6px;
+  border-radius: var(--raio-controle);
   background: var(--superficie);
   color: var(--texto);
   min-width: 0;
@@ -173,15 +493,15 @@ textarea[aria-invalid='true'] {
   color: var(--erro);
   font-size: 0.875rem;
   font-weight: 600;
-  max-width: 72ch;
+  max-width: var(--largura-leitura);
 }
 
 .resumo-erros {
   border: 2px solid var(--erro);
-  border-radius: 8px;
+  border-radius: var(--raio-cartao);
   background: var(--superficie);
-  padding: 16px 20px;
-  margin: 0 0 24px;
+  padding: var(--espaco-4) var(--espaco-5);
+  margin: 0 0 var(--espaco-4);
 }
 
 .resumo-erros:focus-visible {
@@ -190,16 +510,16 @@ textarea[aria-invalid='true'] {
 }
 
 .resumo-erros h2 {
-  margin: 0 0 8px;
+  margin: 0 0 var(--espaco-2);
 }
 
 .resumo-erros ul {
   margin: 0;
-  padding-left: 20px;
+  padding-left: var(--espaco-5);
 }
 
 .resumo-erros li + li {
-  margin-top: 4px;
+  margin-top: var(--espaco-1);
 }
 
 .resumo-erros a {
@@ -217,7 +537,7 @@ textarea:focus-visible {
 
 .campos {
   display: grid;
-  gap: 12px 16px;
+  gap: var(--espaco-3) var(--espaco-4);
   align-items: end;
 }
 
@@ -230,18 +550,18 @@ textarea:focus-visible {
 }
 
 .editor-pensao {
-  margin-top: 12px;
+  margin-top: var(--espaco-3);
 }
 
 .dica {
   font-size: 0.875rem;
   color: var(--texto-suave);
-  margin: 8px 0 12px;
-  max-width: 72ch;
+  margin: var(--espaco-2) 0 var(--espaco-3);
+  max-width: var(--largura-leitura);
 }
 
 .dica.recuo {
-  margin-left: 28px;
+  margin-left: var(--espaco-6);
   margin-top: 0;
 }
 
@@ -250,7 +570,7 @@ button.saiba-mais,
 button.link {
   display: inline-flex;
   align-items: center;
-  min-height: 24px;
+  min-height: var(--espaco-5);
   padding: 0 2px;
   border: 0;
   background: transparent;
@@ -268,11 +588,11 @@ button.link:hover {
 }
 
 .dica-detalhe {
-  margin: 4px 0 0;
+  margin: var(--espaco-1) 0 0;
 }
 
 .atalho {
-  font-size: 0.875rem;
+  font-size: 0.85rem;
   color: var(--texto-suave);
 }
 
@@ -284,12 +604,13 @@ button.link:hover {
 }
 
 kbd {
-  font: inherit;
+  font-family: var(--fonte-mono);
+  font-size: 0.8rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  padding: 1px 5px;
+  padding: 1px var(--espaco-1);
   border: 1px solid var(--borda-forte);
-  border-radius: 3px;
+  border-radius: var(--raio-amostra);
   color: var(--texto);
   white-space: nowrap;
 }
@@ -305,13 +626,13 @@ fieldset {
 .abatimento,
 .mudanca-base {
   display: grid;
-  gap: 12px 16px;
+  gap: var(--espaco-3) var(--espaco-4);
   align-items: end;
-  border: 1px solid var(--borda);
-  border-radius: 8px;
-  padding: 14px 16px;
-  margin: 0 0 10px;
-  background: var(--superficie);
+  border: var(--fio-divisao);
+  border-radius: var(--raio-controle);
+  padding: var(--espaco-3) var(--espaco-4);
+  margin: 0 0 var(--espaco-3);
+  background: var(--fundo);
 }
 
 .parcela {
@@ -344,14 +665,14 @@ fieldset {
 
 .colar-pagamentos {
   max-width: 560px;
-  margin-top: 4px;
+  margin-top: var(--espaco-1);
 }
 
 .colar-pagamentos > summary {
   cursor: pointer;
   color: var(--texto-suave);
   font-size: 0.9rem;
-  margin-bottom: 10px;
+  margin-bottom: var(--espaco-3);
 }
 
 .colar-pagamentos > summary:hover {
@@ -364,8 +685,8 @@ fieldset {
 }
 
 .erros-colagem {
-  margin: 0 0 12px;
-  padding-left: 20px;
+  margin: 0 0 var(--espaco-3);
+  padding-left: var(--espaco-5);
   font-size: 0.875rem;
   color: var(--erro);
 }
@@ -373,7 +694,7 @@ fieldset {
 .acoes-colagem {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--espaco-3);
   flex-wrap: wrap;
 }
 
@@ -386,23 +707,23 @@ fieldset {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin-left: 28px;
+  margin-left: var(--espaco-6);
 }
 
 .opcoes-recuadas .dica {
-  margin: 0 0 4px;
+  margin: 0 0 var(--espaco-1);
 }
 
 .opcoes-regime {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin-bottom: 12px;
+  margin-bottom: var(--espaco-3);
 }
 
 .editor-regime > label {
   max-width: 480px;
-  margin-bottom: 12px;
+  margin-bottom: var(--espaco-3);
 }
 
 .dia-corte {
@@ -422,12 +743,12 @@ fieldset {
 }
 
 .aviso-prescricao {
-  margin: 12px 0 0;
-  max-width: 72ch;
+  margin: var(--espaco-3) 0 0;
+  max-width: var(--largura-leitura);
 }
 
 .demonstrativo .aviso-prescricao {
-  margin: 0 0 24px;
+  margin: 0 0 var(--espaco-5);
 }
 
 input:disabled {
@@ -437,8 +758,8 @@ input:disabled {
 button {
   font: inherit;
   font-weight: 600;
-  padding: 9px 18px;
-  border-radius: 6px;
+  padding: var(--espaco-2) var(--espaco-4);
+  border-radius: var(--raio-controle);
   border: 1px solid var(--destaque);
   background: var(--destaque);
   color: var(--destaque-texto);
@@ -446,18 +767,19 @@ button {
 }
 
 button:hover {
-  background: color-mix(in srgb, var(--destaque) 86%, var(--fundo));
+  background: var(--destaque-hover);
+  border-color: var(--destaque-hover);
 }
 
 button.secundario {
-  background: transparent;
+  background: var(--superficie);
   color: var(--texto);
   border-color: var(--borda-forte);
 }
 
 button.secundario:hover {
   border-color: var(--texto);
-  background: var(--superficie);
+  background: var(--superficie-hover);
 }
 
 button:disabled {
@@ -465,31 +787,31 @@ button:disabled {
   cursor: not-allowed;
 }
 
-/* Só o botão que espera uma resposta do servidor (Calcular, Baixar PDF, Baixar Excel, Salvar e as ações de um cálculo salvo) mostra o andamento. */
+/* Só o botão que espera uma resposta do servidor mostra o andamento. */
 button:disabled.esperando {
   cursor: progress;
 }
 
 .enviar {
-  padding: 20px 0 4px;
-  border-top: 1px solid var(--borda);
-  margin-top: 16px;
+  padding: var(--espaco-4) 0 var(--espaco-1);
+  border-top: var(--fio-divisao);
+  margin-top: var(--espaco-4);
 }
 
 .enviar .botoes {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
+  gap: var(--espaco-2) var(--espaco-3);
 }
 
 .enviar button[type='submit'] {
-  padding: 11px 32px;
-  font-size: 1.05rem;
+  padding: var(--espaco-3) var(--espaco-6);
+  font-size: 1rem;
 }
 
 .enviar .dica {
-  margin: 10px 0 0;
+  margin: var(--espaco-2) 0 0;
 }
 
 .enviar .rascunho:empty {
@@ -497,18 +819,18 @@ button:disabled.esperando {
 }
 
 .enviar .aviso:not(:empty) {
-  margin-top: 12px;
+  margin-top: var(--espaco-3);
 }
 
 .rascunho button {
-  margin-left: 4px;
-  padding: 3px 12px;
+  margin-left: var(--espaco-1);
+  padding: var(--espaco-1) var(--espaco-3);
   font-size: 0.875rem;
 }
 
 .erro {
   color: var(--erro);
-  margin: 24px 0 0;
+  margin: var(--espaco-5) 0 0;
   max-width: 880px;
   font-weight: 600;
 }
@@ -516,10 +838,10 @@ button:disabled.esperando {
 /* ---------- Demonstrativo ---------- */
 
 .demonstrativo {
-  margin-top: 48px;
-  padding-top: 28px;
-  border-top: 2px solid var(--texto);
-  scroll-margin-top: 16px;
+  margin-top: var(--espaco-7);
+  padding-top: var(--espaco-5);
+  border-top: var(--fio-resultado);
+  scroll-margin-top: var(--espaco-4);
 }
 
 /*
@@ -531,19 +853,19 @@ button:disabled.esperando {
   position: sticky;
   top: 0;
   z-index: 2;
-  margin: 0 0 12px;
-  padding: 10px 14px;
-  border-radius: 6px;
-  font-size: 0.95rem;
+  margin: 0 0 var(--espaco-3);
+  padding: var(--espaco-3) var(--espaco-4);
+  border-radius: var(--raio-controle);
+  font-size: 0.925rem;
   background: var(--superficie);
   border: 1px solid var(--borda-forte);
   color: var(--texto-suave);
 }
 
 .situacao button {
-  margin-left: 4px;
-  padding: 4px 12px;
-  font-size: 0.9rem;
+  margin-left: var(--espaco-1);
+  padding: var(--espaco-1) var(--espaco-3);
+  font-size: 0.875rem;
 }
 
 .situacao:empty {
@@ -559,8 +881,6 @@ button:disabled.esperando {
 }
 
 /* Os números ficam à vista para comparar, mas apagados, para ninguém copiá-los como se valessem. */
-/* A transição que vale é a do estado de destino. A volta para `atual` é a resposta chegando:
-   acende logo, sem espera. */
 .demonstrativo > :not(.situacao, .cabecalho-resultado) {
   transition: opacity 0.1s ease-out;
 }
@@ -581,13 +901,15 @@ button:disabled.esperando {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 24px;
+  gap: var(--espaco-3) var(--espaco-5);
 }
 
 .cabecalho-resultado h2 {
+  font-family: var(--fonte-titulo);
   font-size: 1.6rem;
+  font-weight: 600;
   margin: 0;
-  scroll-margin-top: 16px;
+  scroll-margin-top: var(--espaco-4);
 }
 
 .cabecalho-resultado h2:focus {
@@ -598,7 +920,7 @@ button:disabled.esperando {
 .acoes-resultado {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--espaco-2);
 }
 
 .status {
@@ -614,8 +936,8 @@ button:disabled.esperando {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 12px;
-  margin: 8px 0 0;
+  gap: var(--espaco-1) var(--espaco-3);
+  margin: var(--espaco-2) 0 0;
   font-variant-numeric: tabular-nums;
 }
 
@@ -625,14 +947,14 @@ button:disabled.esperando {
 
 .total-topo strong {
   font-size: 1.6rem;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: -0.01em;
 }
 
 .total-topo .composicao {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
+  gap: var(--espaco-1) var(--espaco-4);
   font-size: 0.9rem;
   color: var(--texto-suave);
 }
@@ -640,7 +962,7 @@ button:disabled.esperando {
 .total-topo .composicao > span {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--espaco-2);
 }
 
 /* A cor do rito nunca sem o nome dele ao lado. */
@@ -648,7 +970,7 @@ button:disabled.esperando {
   content: '';
   width: 10px;
   height: 10px;
-  border-radius: 3px;
+  border-radius: var(--raio-amostra);
 }
 
 .total-topo .rito-prisao::before {
@@ -662,11 +984,11 @@ button:disabled.esperando {
 .parametros {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px 32px;
-  margin: 12px 0 0;
-  padding: 18px 0;
-  border-top: 1px solid var(--borda);
-  border-bottom: 1px solid var(--borda);
+  gap: var(--espaco-3) var(--espaco-6);
+  margin: var(--espaco-3) 0 0;
+  padding: var(--espaco-4) 0;
+  border-top: var(--fio-divisao);
+  border-bottom: var(--fio-divisao);
 }
 
 .parametros div {
@@ -687,8 +1009,8 @@ button:disabled.esperando {
 }
 
 .regras {
-  margin: 4px 0 0;
-  padding-left: 20px;
+  margin: var(--espaco-1) 0 0;
+  padding-left: var(--espaco-5);
   color: var(--texto-suave);
   font-size: 0.9rem;
 }
@@ -696,7 +1018,7 @@ button:disabled.esperando {
 /* Linha do tempo */
 
 .linha-do-tempo {
-  margin: 32px 0 8px;
+  margin: var(--espaco-6) 0 var(--espaco-2);
 }
 
 .grafico {
@@ -705,7 +1027,7 @@ button:disabled.esperando {
   grid-template-columns: repeat(var(--n), minmax(0, 1fr));
   gap: var(--g);
   height: 210px;
-  padding-top: 30px;
+  padding-top: var(--espaco-6);
   border-bottom: 1px solid var(--borda-forte);
 }
 
@@ -720,7 +1042,7 @@ button:disabled.esperando {
 .barra,
 .pago {
   display: block;
-  border-radius: 3px 3px 0 0;
+  border-radius: var(--raio-amostra) var(--raio-amostra) 0 0;
   transform-origin: bottom;
 }
 
@@ -770,7 +1092,7 @@ button:disabled.esperando {
 .marco span {
   position: absolute;
   top: 2px;
-  left: 8px;
+  left: var(--espaco-2);
   font-size: 0.8rem;
   font-weight: 700;
   white-space: nowrap;
@@ -778,14 +1100,14 @@ button:disabled.esperando {
 
 .marco.a-esquerda span {
   left: auto;
-  right: 8px;
+  right: var(--espaco-2);
 }
 
 .eixo {
   display: grid;
   grid-template-columns: repeat(var(--n), minmax(0, 1fr));
   gap: var(--g);
-  margin-top: 6px;
+  margin-top: var(--espaco-2);
   font-size: 0.75rem;
   color: var(--texto-suave);
   text-align: center;
@@ -800,18 +1122,18 @@ button:disabled.esperando {
 .legenda {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 20px;
-  margin-top: 14px;
+  gap: var(--espaco-2) var(--espaco-5);
+  margin-top: var(--espaco-3);
   font-size: 0.875rem;
   color: var(--texto-suave);
 }
 
 .amostra {
   display: inline-block;
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-  margin-right: 8px;
+  width: var(--espaco-3);
+  height: var(--espaco-3);
+  border-radius: var(--raio-amostra);
+  margin-right: var(--espaco-2);
   vertical-align: -1px;
 }
 
@@ -837,9 +1159,9 @@ button:disabled.esperando {
 .resumo {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 28px;
-  border-top: 1px solid var(--borda);
-  border-bottom: 1px solid var(--borda);
+  margin-top: var(--espaco-5);
+  border-top: var(--fio-divisao);
+  border-bottom: var(--fio-divisao);
 }
 
 .resumo.um {
@@ -847,7 +1169,7 @@ button:disabled.esperando {
 }
 
 .total-rito {
-  padding: 18px 24px 20px;
+  padding: var(--espaco-4) var(--espaco-5) var(--espaco-5);
 }
 
 .total-rito:first-child {
@@ -855,7 +1177,7 @@ button:disabled.esperando {
 }
 
 .total-rito + .total-rito {
-  border-left: 1px solid var(--borda);
+  border-left: var(--fio-divisao);
 }
 
 .total-rito h3 {
@@ -863,16 +1185,16 @@ button:disabled.esperando {
   font-size: 0.95rem;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--espaco-2);
 }
 
 .total-rito.prisao h3::before,
 .total-rito.penhora h3::before,
 .memoria h3::before {
   content: '';
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
+  width: var(--espaco-3);
+  height: var(--espaco-3);
+  border-radius: var(--raio-amostra);
 }
 
 .total-rito.prisao h3::before {
@@ -884,7 +1206,7 @@ button:disabled.esperando {
 }
 
 .total-rito .valor {
-  margin: 6px 0 10px;
+  margin: var(--espaco-2) 0 var(--espaco-3);
   font-size: 1.5rem;
   font-weight: 650;
   letter-spacing: -0.01em;
@@ -899,13 +1221,13 @@ button:disabled.esperando {
 .total-rito.geral .valor {
   color: var(--texto);
   font-size: 2rem;
-  font-weight: 750;
+  font-weight: 700;
 }
 
 .total-rito dl {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 3px 16px;
+  gap: var(--espaco-1) var(--espaco-4);
   margin: 0;
   font-size: 0.875rem;
   color: var(--texto-suave);
@@ -925,8 +1247,8 @@ button:disabled.esperando {
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 8px 24px;
-  margin: 40px 0 4px;
+  gap: var(--espaco-2) var(--espaco-5);
+  margin: var(--espaco-6) 0 var(--espaco-1);
 }
 
 .titulo-memoria {
@@ -953,21 +1275,21 @@ button:disabled.esperando {
 }
 
 .seletor-colunas fieldset {
-  margin-top: 8px;
-  padding: 6px 16px 2px;
-  border: 1px solid var(--borda);
-  border-radius: 8px;
+  margin-top: var(--espaco-2);
+  padding: var(--espaco-2) var(--espaco-4) var(--espaco-1);
+  border: var(--fio-divisao);
+  border-radius: var(--raio-cartao);
   background: var(--superficie);
 }
 
 .opcoes-colunas {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 22px;
+  gap: 0 var(--espaco-5);
 }
 
 .opcoes-colunas label.checkbox {
-  margin: 6px 0;
+  margin: var(--espaco-2) 0;
   font-size: 0.9rem;
 }
 
@@ -976,21 +1298,21 @@ button:disabled.esperando {
 }
 
 .seletor-colunas .dica {
-  margin: 4px 0 8px;
+  margin: var(--espaco-1) 0 var(--espaco-2);
 }
 
 .explica-colunas {
-  margin: 0 0 8px;
+  margin: 0 0 var(--espaco-2);
   color: var(--texto-suave);
   font-size: 0.9rem;
-  max-width: 80ch;
+  max-width: var(--largura-leitura);
 }
 
 .memoria h3 {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 28px 0 2px;
+  gap: var(--espaco-2);
+  margin: var(--espaco-5) 0 2px;
 }
 
 .memoria h3::before {
@@ -1011,7 +1333,7 @@ button:disabled.esperando {
 }
 
 .regra-rito {
-  margin: 0 0 10px;
+  margin: 0 0 var(--espaco-3);
   font-size: 0.875rem;
   color: var(--texto-suave);
 }
@@ -1029,8 +1351,7 @@ table {
   width: 100%;
   /* Layout fixo: as tabelas da prisão e da penhora alinham coluna com coluna. */
   table-layout: fixed;
-  /* Cerca de 96px por coluna: com colunas escondidas, a tabela cabe sem rolagem lateral. */
-  min-width: calc(var(--colunas, 10) * 96px);
+  min-width: calc(var(--colunas, 10) * var(--largura-coluna-tabela));
   border-collapse: collapse;
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
@@ -1039,7 +1360,7 @@ table {
 
 caption {
   caption-side: top;
-  padding: 0 0 4px;
+  padding: 0 0 var(--espaco-1);
   text-align: left;
   font-size: 0.75rem;
   color: var(--texto-suave);
@@ -1047,10 +1368,10 @@ caption {
 
 th,
 td {
-  padding: 7px 10px;
+  padding: var(--espaco-2) var(--espaco-3);
   text-align: right;
   white-space: nowrap;
-  border-bottom: 1px solid var(--borda);
+  border-bottom: var(--fio-divisao);
 }
 
 thead th {
@@ -1072,14 +1393,11 @@ thead th:first-child {
 
 tbody th {
   white-space: normal;
-}
-
-tbody th {
   font-weight: 600;
 }
 
 tbody tr:hover {
-  background: color-mix(in srgb, var(--borda) 35%, transparent);
+  background: var(--superficie-hover);
 }
 
 .nota {
@@ -1096,22 +1414,22 @@ tfoot td {
 
 tfoot .subtotal th,
 tfoot .subtotal td {
-  border-top: 1px solid var(--texto);
+  border-top: var(--fio-subtotal);
 }
 
 tfoot .total th,
 tfoot .total td {
-  border-top: 3px double var(--texto);
+  border-top: var(--fio-total);
 }
 
 .total-final {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 16px;
-  margin: 36px 0 0;
-  padding-top: 14px;
-  border-top: 2px solid var(--texto);
+  gap: var(--espaco-4);
+  margin: var(--espaco-6) 0 0;
+  padding-top: var(--espaco-3);
+  border-top: var(--fio-resultado);
   font-size: 1.15rem;
   font-weight: 700;
 }
@@ -1121,7 +1439,7 @@ tfoot .total td {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Duas colunas ---------- */
+/* ---------- Duas colunas (Split-view) ---------- */
 
 /*
  * Em tela larga, o formulário fica à esquerda, parado enquanto o demonstrativo rola à direita, e
@@ -1129,16 +1447,18 @@ tfoot .total td {
  * precisar descer a página até o resultado e subir de volta.
  */
 @media (min-width: 1200px) {
-  main {
-    max-width: 1760px;
-    display: grid;
-    grid-template-columns: minmax(380px, 460px) minmax(0, 1fr);
-    column-gap: 48px;
-    align-items: start;
-    padding-bottom: 0;
+  .area-principal {
+    padding: 0 var(--espaco-6);
   }
 
-  /* A coluna inteira, com o cabeçalho, cabe na altura da tela: o pé do formulário nunca fica abaixo dela. */
+  .area-calculo {
+    display: grid;
+    grid-template-columns: minmax(360px, 430px) minmax(0, 1fr);
+    column-gap: var(--espaco-6);
+    align-items: start;
+    max-width: 1560px;
+  }
+
   .coluna-parametros {
     position: sticky;
     top: 0;
@@ -1146,15 +1466,10 @@ tfoot .total td {
     flex-direction: column;
     height: 100vh;
     height: 100dvh;
-    margin-top: -32px;
-    padding-top: 32px;
+    padding-top: var(--espaco-5);
   }
 
-  .topo {
-    flex: none;
-  }
-
-  form {
+  .formulario-calculo {
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
@@ -1163,132 +1478,145 @@ tfoot .total td {
     /* O pé com o Calcular fica parado embaixo; o campo que recebe o foco para acima dele. */
     scroll-padding-bottom: var(--altura-pe, 0px);
     /* Folga para o contorno de foco dos campos não ser cortado pela rolagem. */
-    margin-left: -4px;
-    padding: 0 12px 0 4px;
+    margin-left: calc(var(--espaco-1) * -1);
+    padding: var(--espaco-1) var(--espaco-3) 0 var(--espaco-1);
   }
 
-  form .enviar {
+  .formulario-calculo .enviar {
     position: sticky;
     bottom: 0;
     z-index: 1;
-    padding-bottom: 20px;
+    padding-bottom: var(--espaco-4);
     background: var(--fundo);
   }
 
   .resultado {
-    padding-bottom: 80px;
+    padding: var(--espaco-5) 0 var(--espaco-8);
   }
 
   .erro {
-    margin-top: 16px;
+    margin-top: var(--espaco-4);
   }
 
   .demonstrativo {
-    margin-top: 16px;
+    margin-top: 0;
   }
 
   .resultado-vazio {
     display: block;
-    margin: 16px 0 0;
-    padding: 56px 32px;
-    border: 1px dashed var(--borda-forte);
-    border-radius: 8px;
+    margin: 0;
+    padding: var(--espaco-7) var(--espaco-6);
+    border: var(--fio-vazio);
+    border-radius: var(--raio-cartao);
+    background: var(--superficie);
     color: var(--texto-suave);
     text-align: center;
   }
+
+  .painel-gestao {
+    padding: var(--espaco-6) 0 var(--espaco-8);
+  }
 }
 
-/*
- * Notebook (1366×768 e parecidos): o cabeçalho e o pé fixo deixavam uns 300px de formulário à
- * vista. Sem o subtítulo, os botões sobem para a linha do título, e o pé fica mais baixo; os
- * textos do pé continuam, porque dizem de onde veio o caso.
- */
+@media (min-width: 1600px) {
+  .area-calculo {
+    grid-template-columns: minmax(400px, 460px) minmax(0, 1fr);
+    column-gap: var(--espaco-7);
+  }
+}
+
+/* Notebook (1366×768 e parecidos): compacta o pé fixo para deixar mais formulário à vista. */
 @media (min-width: 1200px) and (max-height: 900px) {
-  /* Os botões logo depois do título: na ponta da coluna, passariam da borda dos campos, que dão lugar à barra de rolagem. */
-  .topo {
-    justify-content: flex-start;
-    align-items: center;
-    gap: 8px 24px;
-    margin-bottom: 4px;
-  }
-
-  .topo .subtitulo {
-    display: none;
-  }
-
-  form .enviar {
-    margin-top: 8px;
-    padding-top: 12px;
-    padding-bottom: 12px;
+  .formulario-calculo .enviar {
+    margin-top: var(--espaco-2);
+    padding-top: var(--espaco-3);
+    padding-bottom: var(--espaco-3);
   }
 
   .enviar button[type='submit'] {
-    padding: 8px 32px;
+    padding: var(--espaco-2) var(--espaco-6);
   }
 
   .enviar .dica {
-    margin-top: 4px;
+    margin-top: var(--espaco-1);
   }
 }
 
-/* ---------- Janelas: cálculos salvos e salvar ---------- */
+/* ---------- Telas de gestão (Cálculos salvos e Usuários) ---------- */
 
-.janela {
-  width: min(960px, calc(100% - 32px));
-  max-height: calc(100dvh - 64px);
-  padding: 24px;
-  border: 1px solid var(--borda-forte);
-  border-radius: 8px;
-  background: var(--superficie);
-  color: var(--texto);
+.painel-gestao {
+  max-width: var(--largura-pagina);
 }
 
-.janela::backdrop {
-  background: var(--veu);
-}
-
-/*
- * A lista dos salvos tem seis colunas: com a do processo, as ações não cabem em 960px. Presa ao
- * conteúdo da janela, e não à tabela, para a largura não pular quando a busca não acha nada.
- */
-.janela:has(.lista-salvos) {
-  width: min(1200px, calc(100% - 32px));
-}
-
-.janela:has(.formulario-salvar) {
-  width: min(560px, calc(100% - 32px));
-}
-
-.cabecalho-janela {
+.cabecalho-gestao {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--espaco-4);
+  margin-bottom: var(--espaco-5);
+  padding-bottom: var(--espaco-4);
+  border-bottom: var(--fio-divisao);
 }
 
-.cabecalho-janela h2 {
+.cabecalho-gestao-texto {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.cabecalho-gestao h2 {
   margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
-.janela .erro {
-  margin: 12px 0;
+.cabecalho-gestao .dica {
+  margin: var(--espaco-2) 0 0;
+}
+
+.cartao-gestao {
+  background: var(--superficie);
+  border: var(--fio-divisao);
+  border-radius: var(--raio-cartao);
+  padding: var(--espaco-5);
+}
+
+.cartao-gestao h3 {
+  margin: 0 0 var(--espaco-4);
+  font-size: 1.05rem;
+}
+
+.cartao-tabela {
+  padding: var(--espaco-4) var(--espaco-5);
+}
+
+.gestao-usuarios > .cartao-gestao + .cartao-gestao,
+.lista-salvos > .cartao-gestao + .cartao-gestao {
+  margin-top: var(--espaco-5);
+}
+
+.painel-gestao .erro {
+  margin: var(--espaco-3) 0;
 }
 
 .lista-vazia {
-  padding: 32px 16px;
-  border: 1px dashed var(--borda-forte);
-  border-radius: 8px;
+  padding: var(--espaco-6) var(--espaco-4);
+  border: var(--fio-vazio);
+  border-radius: var(--raio-cartao);
+  background: var(--superficie);
   color: var(--texto-suave);
   text-align: center;
 }
 
 .busca-salvos {
-  margin: 16px 0 0;
+  margin: 0;
 }
 
 .busca-salvos input {
   width: min(100%, 420px);
-  margin-top: 4px;
+  margin-top: var(--espaco-1);
 }
 
 .busca-salvos label {
@@ -1297,11 +1625,11 @@ tfoot .total td {
 }
 
 .busca-salvos .dica {
-  margin: 4px 0 0;
+  margin: var(--espaco-1) 0 0;
 }
 
 .status-salvos {
-  margin: 12px 0 0;
+  margin: var(--espaco-3) 0;
   min-height: 1lh;
   font-size: 0.875rem;
   color: var(--texto-suave);
@@ -1309,7 +1637,7 @@ tfoot .total td {
 
 /* Título, processo, data-base, total, salvo em, salvo por (só para o admin) e ações. */
 .tabela-salvos {
-  min-width: 860px;
+  min-width: 820px;
   table-layout: auto;
 }
 
@@ -1329,8 +1657,8 @@ tfoot .total td {
 .acoes-secundarias {
   display: flex;
   justify-content: flex-end;
-  gap: 12px;
-  margin-top: 6px;
+  gap: var(--espaco-3);
+  margin-top: var(--espaco-2);
   font-size: 0.875rem;
 }
 
@@ -1342,9 +1670,9 @@ tfoot .total td {
 .renomear-salvo {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--espaco-2);
   width: 22rem;
-  margin: 8px 0 0 auto;
+  margin: var(--espaco-2) 0 0 auto;
   text-align: left;
   white-space: normal;
 }
@@ -1357,27 +1685,35 @@ tfoot .total td {
 /* O td não quebra linha (valores); a pergunta, a consequência e o erro do título precisam quebrar. */
 .confirmar-exclusao {
   width: 22rem;
-  margin: 8px 0 0 auto;
+  margin: var(--espaco-2) 0 0 auto;
   text-align: left;
   white-space: normal;
-  padding: 10px 12px;
+  padding: var(--espaco-3);
   border: 1px solid var(--borda-forte);
-  border-radius: 6px;
+  border-radius: var(--raio-controle);
+  background: var(--fundo);
   font-weight: 400;
 }
 
 .confirmar-exclusao p {
-  margin: 0 0 8px;
+  margin: 0 0 var(--espaco-2);
   font-size: 0.875rem;
 }
 
 .acoes-linha {
   display: flex;
-  gap: 8px;
+  gap: var(--espaco-2);
 }
 
+.acoes-principais {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--espaco-2);
+}
+
+.acoes-principais button,
 .acoes-linha button {
-  padding: 3px 12px;
+  padding: var(--espaco-1) var(--espaco-3);
   font-size: 0.875rem;
 }
 
@@ -1390,26 +1726,20 @@ tfoot .total td {
   width: auto;
 }
 
-.acoes-principais {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.acoes-principais button,
-.acoes-linha button {
-  padding: 3px 12px;
-  font-size: 0.875rem;
+.tabela-salvos tbody tr:last-child th,
+.tabela-salvos tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 /*
- * Celular: cada cálculo vira um cartão, com o rótulo antes de cada valor e as ações embaixo, à
- * esquerda. Na tabela de 860px, Abrir e Atualizar ficavam fora da tela, sem pista de rolar de lado.
- * O cabeçalho sai da vista, mas fica para o leitor de tela: os `role` explícitos da marcação
- * mantêm a semântica de tabela com `display: block` (o Safari a perde sem eles), e o rótulo do
- * cartão tem texto alternativo vazio, para não ser lido junto com o cabeçalho da coluna.
+ * Celular: cada cálculo ou usuário vira um cartão, com o rótulo antes de cada valor e as ações
+ * embaixo, à esquerda. O cabeçalho sai da vista, mas continua para o leitor de tela.
  */
 @media (max-width: 699px) {
+  .cartao-tabela {
+    padding: var(--espaco-4);
+  }
+
   .tabela-salvos {
     min-width: 0;
   }
@@ -1424,8 +1754,12 @@ tfoot .total td {
 
   .tabela-salvos tbody tr {
     display: block;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--borda);
+    padding: var(--espaco-3) 0;
+    border-bottom: var(--fio-divisao);
+  }
+
+  .tabela-salvos tbody tr:last-child {
+    border-bottom: 0;
   }
 
   .tabela-salvos tbody th,
@@ -1444,7 +1778,7 @@ tfoot .total td {
   }
 
   .tabela-salvos .acoes-salvo {
-    padding-top: 8px;
+    padding-top: var(--espaco-2);
   }
 
   .acoes-principais,
@@ -1460,42 +1794,16 @@ tfoot .total td {
   }
 }
 
-/* Desfaz o que vale para o formulário do cálculo, inclusive a coluna com rolagem própria. */
-.janela .formulario-salvar {
-  max-width: none;
-  margin: 16px 0 0;
-  padding: 0;
-  overflow: visible;
-  container: none;
-}
-
-.formulario-salvar .botoes {
-  display: flex;
-  gap: 8px;
-}
-
-/* ---------- Janela de usuários ---------- */
-
-.janela:has(.gestao-usuarios) {
-  width: min(880px, calc(100% - 32px));
-}
-
-.gestao-usuarios h3 {
-  margin: 24px 0 8px;
-}
+/* ---------- Usuários ---------- */
 
 .formulario-convite {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  max-width: none;
-  margin: 0;
-  padding: 0;
-  overflow: visible;
-  container: none;
+  gap: var(--espaco-2);
 }
 
 .formulario-convite label[for] {
+  color: var(--texto);
   font-weight: 600;
 }
 
@@ -1512,23 +1820,22 @@ tfoot .total td {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin: 8px 0;
+  margin: var(--espaco-2) 0;
   padding: 0;
   border: 0;
 }
 
 .opcoes-perfil legend {
-  margin-bottom: 4px;
+  margin-bottom: var(--espaco-1);
   padding: 0;
   font-weight: 600;
 }
 
 .formulario-convite .botoes {
   display: flex;
-  gap: 8px;
+  gap: var(--espaco-2);
 }
 
-/* E-mail, perfil, situação (ou vencimento) e ações: cabe sem a largura da lista dos cálculos. */
 .tabela-usuarios {
   min-width: 640px;
 }
@@ -1545,11 +1852,11 @@ tfoot .total td {
 }
 
 .acoes-usuario > button + button {
-  margin-left: 12px;
+  margin-left: var(--espaco-3);
 }
 
 .acoes-usuario > button.secundario {
-  padding: 3px 12px;
+  padding: var(--espaco-1) var(--espaco-3);
   font-size: 0.875rem;
 }
 
@@ -1574,30 +1881,78 @@ tfoot .total td {
   }
 }
 
-/* ---------- Login ---------- */
+/* ---------- Janelas modais (Salvar cálculo, Fator mês a mês, Entrar de novo) ---------- */
 
-/* Uma coluna estreita: nem a grade do formulário com o demonstrativo, nem a rolagem própria. */
+.janela {
+  width: min(960px, calc(100% - var(--espaco-6)));
+  max-height: calc(100dvh - var(--espaco-7));
+  padding: var(--espaco-5);
+  border: 1px solid var(--borda-forte);
+  border-radius: var(--raio-cartao);
+  background: var(--superficie);
+  color: var(--texto);
+}
+
+.janela::backdrop {
+  background: var(--veu);
+}
+
+.janela:has(.formulario-salvar) {
+  width: min(560px, calc(100% - var(--espaco-6)));
+}
+
+.janela:has(.formulario-entrar) {
+  width: min(440px, calc(100% - var(--espaco-6)));
+}
+
+.cabecalho-janela {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-4);
+}
+
+.cabecalho-janela h2 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.janela .erro {
+  margin: var(--espaco-3) 0;
+}
+
+.janela .formulario-salvar {
+  margin: var(--espaco-4) 0 0;
+}
+
+.formulario-salvar .botoes {
+  display: flex;
+  gap: var(--espaco-2);
+}
+
+/* ---------- Login e Convite ---------- */
+
 main.acesso {
   display: block;
   max-width: 400px;
-  padding-top: 15vh;
-  padding-bottom: 80px;
+  margin: 0 auto;
+  padding: 15vh var(--espaco-4) var(--espaco-8);
 }
 
 .acesso h2 {
-  margin: 40px 0 0;
+  margin: var(--espaco-6) 0 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.5rem;
+  font-weight: 600;
 }
 
 .formulario-entrar {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  max-width: none;
-  margin: 16px 0 0;
-  padding: 0;
-  overflow: visible;
-  scrollbar-gutter: auto;
-  container: none;
+  gap: var(--espaco-4);
+  margin: var(--espaco-4) 0 0;
 }
 
 .formulario-entrar .erro,
@@ -1606,14 +1961,10 @@ main.acesso {
 }
 
 .acesso > .erro {
-  margin-block: 24px 16px;
+  margin-block: var(--espaco-5) var(--espaco-4);
 }
 
-.janela:has(.formulario-entrar) {
-  width: min(440px, calc(100% - 32px));
-}
-
-/* ---------- Colunas estreitas ---------- */
+/* ---------- Colunas estreitas (Container queries) ---------- */
 
 @container formulario (max-width: 720px) {
   .campos.quatro,
@@ -1667,12 +2018,12 @@ main.acesso {
 
   .total-rito,
   .total-rito:first-child {
-    padding: 16px 0;
+    padding: var(--espaco-4) 0;
   }
 
   .total-rito + .total-rito {
     border-left: 0;
-    border-top: 1px solid var(--borda);
+    border-top: var(--fio-divisao);
   }
 
   .grafico {
@@ -1690,98 +2041,7 @@ main.acesso {
   }
 }
 
-/* ---------- Impressão ---------- */
-
-@media print {
-  /* As cores do tema impressao estão em estilo/tokens.css. */
-  :root {
-    font-size: 10pt;
-  }
-
-  @page {
-    size: A4;
-    margin: 14mm 12mm;
-  }
-
-  * {
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
-  }
-
-  main {
-    display: block;
-    max-width: none;
-    padding: 0;
-  }
-
-  form,
-  .resultado-vazio,
-  .seletor-colunas,
-  .erro,
-  .topo p,
-  .topo button,
-  .janela,
-  .acoes-resultado,
-  .status,
-  /* O aviso de prescrição é para quem confere: no papel que vai aos autos, trabalharia contra quem o junta. */
-  .aviso-prescricao {
-    display: none;
-  }
-
-  .demonstrativo {
-    margin-top: 8px;
-    padding-top: 12px;
-  }
-
-  /* Com Ctrl+P, um demonstrativo desatualizado sai com o aviso, e não como se valesse. */
-  .demonstrativo[data-situacao='atual'] .situacao {
-    display: none;
-  }
-
-  .situacao {
-    position: static;
-  }
-
-  .barra,
-  .pago {
-    animation: none;
-  }
-
-  table {
-    font-size: 8pt;
-    min-width: 0;
-  }
-
-  th,
-  td {
-    padding: 4px 6px;
-  }
-
-  .rolagem {
-    overflow: visible;
-  }
-
-  tr,
-  .resumo > *,
-  .linha-do-tempo,
-  .parametros {
-    break-inside: avoid;
-  }
-
-  /* O título e a regra do rito acompanham a tabela na mesma folha. */
-  .memoria h3,
-  .regra-rito {
-    break-after: avoid;
-  }
-
-  .memoria h3 + .regra-rito {
-    break-before: avoid;
-  }
-
-  tbody tr:hover {
-    background: none;
-  }
-}
+/* ---------- Série do fator e avisos de índice ---------- */
 
 /* O fator abre a série mês a mês; o sublinhado pontilhado diz que dá para clicar sem pesar na tabela. */
 button.ver-fator {
@@ -1814,18 +2074,11 @@ button.ver-fator:hover {
 }
 
 .fontes {
-  margin: 12px 0 0;
-  padding-left: 20px;
+  margin: var(--espaco-3) 0 0;
+  padding-left: var(--espaco-5);
   font-size: 0.875rem;
   color: var(--texto-suave);
-  max-width: 72ch;
-}
-
-/* Depois da regra da tela, para valer sobre ela: no papel, o fator é só o número. */
-@media print {
-  button.ver-fator {
-    text-decoration: none;
-  }
+  max-width: var(--largura-leitura);
 }
 
 /* Índice que só não saiu ainda: pede atenção, mas não é falha do cálculo. */
@@ -1835,5 +2088,110 @@ button.ver-fator:hover {
 }
 
 .erro .secundario {
-  margin-left: 4px;
+  margin-left: var(--espaco-1);
+}
+
+/* ---------- Impressão ---------- */
+
+@media print {
+  /* As cores do tema impressao estão em estilo/tokens.css. */
+  :root {
+    font-size: 10pt;
+  }
+
+  @page {
+    size: A4;
+    margin: 14mm 12mm;
+  }
+
+  * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .app-shell,
+  .area-calculo {
+    display: block;
+    max-width: none;
+  }
+
+  .area-principal,
+  .resultado {
+    padding: 0;
+    max-width: none;
+  }
+
+  .barra-lateral,
+  .coluna-parametros,
+  .painel-gestao,
+  .resultado-vazio,
+  .seletor-colunas,
+  .erro,
+  .topo p,
+  .topo button,
+  .janela,
+  .acoes-resultado,
+  .status,
+  /* O aviso de prescrição é para quem confere: no papel que vai aos autos, trabalharia contra quem o junta. */
+  .aviso-prescricao {
+    display: none;
+  }
+
+  .demonstrativo {
+    margin-top: var(--espaco-2);
+    padding-top: var(--espaco-3);
+  }
+
+  /* Com Ctrl+P, um demonstrativo desatualizado sai com o aviso, e não como se valesse. */
+  .demonstrativo[data-situacao='atual'] .situacao {
+    display: none;
+  }
+
+  .situacao {
+    position: static;
+  }
+
+  .barra,
+  .pago {
+    animation: none;
+  }
+
+  table {
+    font-size: 8pt;
+    min-width: 0;
+  }
+
+  th,
+  td {
+    padding: var(--espaco-1) var(--espaco-2);
+  }
+
+  .rolagem {
+    overflow: visible;
+  }
+
+  tr,
+  .resumo > *,
+  .linha-do-tempo,
+  .parametros {
+    break-inside: avoid;
+  }
+
+  /* O título e a regra do rito acompanham a tabela na mesma folha. */
+  .memoria h3,
+  .regra-rito {
+    break-after: avoid;
+  }
+
+  .memoria h3 + .regra-rito {
+    break-before: avoid;
+  }
+
+  tbody tr:hover {
+    background: none;
+  }
+
+  button.ver-fator {
+    text-decoration: none;
+  }
 }

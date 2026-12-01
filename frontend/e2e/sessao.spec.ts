@@ -101,8 +101,9 @@ test('a sessão que expira pede login sem perder o caso da tela e recarrega a li
   await janela.getByRole('button', { name: 'Entrar' }).click()
 
   await expect(janela).toBeHidden()
-  await expect(page.getByRole('dialog', { name: 'Cálculos salvos' }).getByText('Alimentos de A. B. C. até 30/06/2025'))
-    .toBeVisible()
+  const salvos = page.getByRole('region', { name: 'Cálculos salvos', exact: true })
+  await expect(salvos.getByText('Alimentos de A. B. C. até 30/06/2025')).toBeVisible()
+  await salvos.getByRole('button', { name: 'Fechar' }).click()
   await expect(page.getByLabel('Número do processo')).toHaveValue('5001234-56.2024.8.13.0024')
   await expect(page.getByRole('heading', { name: 'Demonstrativo atualizado até 30/06/2025' })).toBeVisible()
 })

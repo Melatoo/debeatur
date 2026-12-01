@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Janela } from './Janela'
 import {
   alterarUsuario,
   cancelarConvite,
@@ -34,12 +33,22 @@ interface Props {
   aoFechar: () => void
 }
 
-/** Os usuários e os convites do escritório, para o admin; buscados de novo a cada abertura. */
+/** Os usuários e os convites do escritório, exibidos na área principal para o admin. */
 export function JanelaUsuarios({ aberta, aoFechar }: Props) {
+  if (!aberta) return null
   return (
-    <Janela id="titulo-usuarios" titulo="Usuários" aberta={aberta} aoFechar={aoFechar}>
+    <section className="painel-gestao" role="region" aria-labelledby="titulo-usuarios">
+      <header className="cabecalho-gestao">
+        <div className="cabecalho-gestao-texto">
+          <h2 id="titulo-usuarios">Usuários</h2>
+          <p className="dica">Convide integrantes do escritório e gerencie os perfis de acesso.</p>
+        </div>
+        <button type="button" className="secundario" onClick={aoFechar}>
+          Fechar
+        </button>
+      </header>
       <ConteudoUsuarios />
-    </Janela>
+    </section>
   )
 }
 
@@ -69,6 +78,11 @@ function ConteudoUsuarios() {
   const [, setEnviosInvalidos] = useState(0)
   // Lido na abertura: o vencimento que muda com a janela aberta aparece na próxima.
   const [agora] = useState(() => new Date())
+
+  // Foco inicial no campo de e-mail ao abrir a tela de usuários.
+  useEffect(() => {
+    document.getElementById(ID_EMAIL)?.focus()
+  }, [])
 
   useEffect(() => {
     // Com uma ação no servidor, os botões estão desabilitados e não recebem foco: espera ela acabar.
@@ -231,7 +245,7 @@ function ConteudoUsuarios() {
 
   return (
     <div className="gestao-usuarios">
-      <section aria-labelledby="titulo-convidar">
+      <section className="cartao-gestao" aria-labelledby="titulo-convidar">
         <h3 id="titulo-convidar">Convidar</h3>
         <form className="formulario-convite" onSubmit={enviarConvite} noValidate>
           <label htmlFor={ID_EMAIL}>E-mail</label>
@@ -280,7 +294,7 @@ function ConteudoUsuarios() {
       {usuarios === null && !erroLista && <p role="status">Carregando os usuários…</p>}
 
       {convites && convites.length > 0 && (
-        <section aria-labelledby="titulo-convites">
+        <section className="cartao-gestao cartao-tabela" aria-labelledby="titulo-convites">
           <h3 id="titulo-convites">Convites pendentes</h3>
           <div className="rolagem" tabIndex={0} role="region" aria-label="Convites pendentes">
             <table className="tabela-salvos tabela-usuarios" role="table">
@@ -342,7 +356,7 @@ function ConteudoUsuarios() {
       )}
 
       {usuarios && (
-        <section aria-labelledby="titulo-lista-usuarios">
+        <section className="cartao-gestao cartao-tabela" aria-labelledby="titulo-lista-usuarios">
           <h3 id="titulo-lista-usuarios">Usuários do escritório</h3>
           <div className="rolagem" tabIndex={0} role="region" aria-label="Usuários do escritório">
             <table className="tabela-salvos tabela-usuarios" role="table">

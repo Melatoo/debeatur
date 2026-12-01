@@ -385,14 +385,11 @@ recomendação de limpar em computador compartilhado.
 ## Diferenças com o código atual
 
 Os tokens de cor, tipografia, espaços, fios, raios e larguras, a fonte `Newsreader`, o módulo de
-tema (`frontend/src/tema.ts`) e o monograma no `favicon.svg` já estão aplicados. O restante do
-redesign entra nas etapas seguintes deste mesmo trabalho:
+tema (`frontend/src/tema.ts`), o monograma no `favicon.svg`, o App Shell com barra lateral
+recolhível e alternador de tema, o formulário progressivo em cartões e as telas de gestão
+(`Cálculos salvos` e `Usuários`) na área principal já estão aplicados. O restante do redesign entra
+nas etapas seguintes deste mesmo trabalho:
 
-- **Etapa 2 (App Shell, formulário progressivo e telas de gestão):** a barra lateral recolhível, o
-  botão de alternância de tema na interface, a reorganização progressiva das seções do formulário
-  (`Processo` e `Correção e juros` colapsáveis), a migração de `Cálculos salvos` e `Usuários` de
-  `<dialog>` para visualizações na área principal e a substituição dos valores literais ainda
-  presentes no `App.css` pelos novos tokens de espaço, fio, raio e fonte.
 - **Etapa 3 (Demonstrativo com KPIs, abas e prévia A4):** a faixa contínua de KPIs em `Newsreader`,
   as abas sublinhadas acessíveis (`Memória`, `Linha do tempo`, `Critérios (art. 524)`, `Prévia A4`)
   e os ajustes de impressão correspondentes no `Demonstrativo.tsx`.
