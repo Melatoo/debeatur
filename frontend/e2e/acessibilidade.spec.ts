@@ -63,6 +63,45 @@ for (const [tema, nome] of [
       await semViolacoes(page)
     })
 
+    test('abas do demonstrativo: Memória, Linha do tempo, Critérios e Prévia A4', async ({ page }) => {
+      await calcularCaso(page)
+
+      const abas = page.getByRole('tablist', { name: 'Seções do demonstrativo' })
+      const abaMemoria = abas.getByRole('tab', { name: /^Memória/ })
+      const abaLinha = abas.getByRole('tab', { name: 'Linha do tempo' })
+      const abaCriterios = abas.getByRole('tab', { name: 'Critérios (art. 524)' })
+      const abaPrevia = abas.getByRole('tab', { name: 'Prévia A4' })
+
+      await expect(abaMemoria).toHaveAttribute('aria-selected', 'true')
+      await expect(page.locator('#tabela-prisao')).toBeVisible()
+      await semViolacoes(page)
+
+      // Navegação por teclado (setas) entre as abas
+      await abaMemoria.focus()
+      await page.keyboard.press('ArrowRight')
+      await expect(abaLinha).toBeFocused()
+      await expect(abaLinha).toHaveAttribute('aria-selected', 'true')
+      await expect(page.locator('.linha-do-tempo')).toBeVisible()
+      await semViolacoes(page)
+
+      await page.keyboard.press('ArrowRight')
+      await expect(abaCriterios).toBeFocused()
+      await expect(abaCriterios).toHaveAttribute('aria-selected', 'true')
+      await expect(page.locator('.parametros')).toBeVisible()
+      await expect(page.getByText('Segredo de justiça (art. 189, II, do CPC)').first()).toBeVisible()
+      await semViolacoes(page)
+
+      await page.keyboard.press('End')
+      await expect(abaPrevia).toBeFocused()
+      await expect(abaPrevia).toHaveAttribute('aria-selected', 'true')
+      await expect(page.locator('.folha-a4')).toBeVisible()
+      await semViolacoes(page)
+
+      await page.keyboard.press('Home')
+      await expect(abaMemoria).toBeFocused()
+      await expect(abaMemoria).toHaveAttribute('aria-selected', 'true')
+    })
+
     test('demonstrativo desatualizado pelo índice que não saiu', async ({ page, api }) => {
       await calcularCaso(page)
       api.calculo = { status: 422, arquivo: 'serie-indisponivel.json' }

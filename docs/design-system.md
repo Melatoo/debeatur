@@ -154,6 +154,10 @@ A paleta parte de **papel quente** no tema claro e **carvão quente** no tema es
 - `--marca-painel`, `--marca-painel-texto` e `--marca-painel-suave`: painel editorial escuro
   (`#132521` com texto `#f2efea` e texto secundário `#a8c0ba`) usado nas telas divididas de login e
   convite.
+- `--papel-fundo`, `--papel-resumo`, `--papel-texto`, `--papel-suave`, `--papel-borda`,
+  `--papel-borda-forte`, `--papel-prisao` e `--papel-penhora`: tokens fixos da folha branca simulada
+  na aba `Prévia A4` (sobre `--poco`), garantindo leitura de papel formal e contraste >= 4,5:1 mesmo
+  quando a aplicação está no tema escuro.
 
 ### Ritos
 
@@ -384,15 +388,14 @@ recomendação de limpar em computador compartilhado.
 
 ## Diferenças com o código atual
 
-Os tokens de cor, tipografia, espaços, fios, raios e larguras, a fonte `Newsreader`, o módulo de
-tema (`frontend/src/tema.ts`), o monograma no `favicon.svg`, o App Shell com barra lateral
-recolhível e alternador de tema, o formulário progressivo em cartões e as telas de gestão
-(`Cálculos salvos` e `Usuários`) na área principal já estão aplicados. O restante do redesign entra
-nas etapas seguintes deste mesmo trabalho:
+Os tokens de cor, tipografia, espaços, fios, raios e larguras (incluindo os tokens `--papel-*` da
+folha A4), a fonte `Newsreader`, o módulo de tema (`frontend/src/tema.ts`), o monograma no
+`favicon.svg`, o App Shell com barra lateral recolhível e alternador de tema, o formulário
+progressivo em cartões, as telas de gestão (`Cálculos salvos` e `Usuários`) na área principal e o
+demonstrativo redesenhado (faixa contínua de KPIs em `Newsreader`, abas sublinhadas acessíveis com
+`Memória`, `Linha do tempo`, `Critérios (art. 524)` e `Prévia A4`, e impressão canônica) já estão
+aplicados. O restante do redesign entra na etapa seguinte deste mesmo trabalho:
 
-- **Etapa 3 (Demonstrativo com KPIs, abas e prévia A4):** a faixa contínua de KPIs em `Newsreader`,
-  as abas sublinhadas acessíveis (`Memória`, `Linha do tempo`, `Critérios (art. 524)`, `Prévia A4`)
-  e os ajustes de impressão correspondentes no `Demonstrativo.tsx`.
 - **Etapa 4 (Login e convite editoriais):** o layout dividido com o painel escuro `--marca-painel`
   em `Acesso.tsx` e `Convite.tsx`.
 - **Componentes nomeados e impressão avançada (fora deste redesign):** `CabecalhoProcesso`,

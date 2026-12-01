@@ -40,3 +40,21 @@ test('memória com colunas escondidas', async ({ page }) => {
   await page.emulateMedia({ media: 'print' })
   await expect(page).toHaveScreenshot('colunas-escondidas.png', { fullPage: true })
 })
+
+test('imprime todos os blocos canônicos mesmo com outra aba ativa', async ({ page }) => {
+  await calcularCaso(page)
+  await page.getByRole('tab', { name: 'Prévia A4' }).click()
+  await expect(page.locator('.folha-a4')).toBeVisible()
+
+  await page.emulateMedia({ media: 'print' })
+  await expect(page.locator('.barra-abas')).toBeHidden()
+  await expect(page.locator('.painel-previa-a4')).toBeHidden()
+  await expect(page.locator('.cabecalho-processo-impressao')).toBeVisible()
+  await expect(page.locator('.total-topo')).toBeVisible()
+  await expect(page.locator('.parametros')).toBeVisible()
+  await expect(page.locator('.linha-do-tempo')).toBeVisible()
+  await expect(page.locator('#tabela-prisao')).toBeVisible()
+  await expect(page.locator('#tabela-penhora')).toBeVisible()
+  await expect(page.locator('.total-final')).toBeVisible()
+  await expect(page.locator('#painel-memoria .procedencia')).toBeVisible()
+})

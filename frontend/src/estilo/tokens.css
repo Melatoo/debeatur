@@ -87,6 +87,16 @@
   --marca-painel-texto: #f2efea;
   --marca-painel-suave: #a8c0ba;
 
+  /* Folha A4 (prévia formal sempre sobre papel branco, independente do tema) */
+  --papel-fundo: #ffffff;
+  --papel-resumo: #f7f6f2;
+  --papel-texto: #171614;
+  --papel-suave: #524e47;
+  --papel-borda: #ccc8bf;
+  --papel-borda-forte: #7a756c;
+  --papel-prisao: #741223;
+  --papel-penhora: #256778;
+
   color-scheme: light;
 }
 
@@ -126,6 +136,15 @@
     --marca-painel-texto: #f2efea;
     --marca-painel-suave: #a8c0ba;
 
+    --papel-fundo: #ffffff;
+    --papel-resumo: #f7f6f2;
+    --papel-texto: #171614;
+    --papel-suave: #524e47;
+    --papel-borda: #ccc8bf;
+    --papel-borda-forte: #7a756c;
+    --papel-prisao: #741223;
+    --papel-penhora: #256778;
+
     color-scheme: dark;
   }
 }
@@ -164,6 +183,15 @@
   --marca-painel: #132521;
   --marca-painel-texto: #f2efea;
   --marca-painel-suave: #a8c0ba;
+
+  --papel-fundo: #ffffff;
+  --papel-resumo: #f7f6f2;
+  --papel-texto: #171614;
+  --papel-suave: #524e47;
+  --papel-borda: #ccc8bf;
+  --papel-borda-forte: #7a756c;
+  --papel-prisao: #741223;
+  --papel-penhora: #256778;
 
   color-scheme: dark;
 }
@@ -211,6 +239,15 @@
     --marca-painel: #ffffff;
     --marca-painel-texto: #000000;
     --marca-painel-suave: #47433d;
+
+    --papel-fundo: #ffffff;
+    --papel-resumo: #f7f6f2;
+    --papel-texto: #000000;
+    --papel-suave: #47433d;
+    --papel-borda: #ccc8bf;
+    --papel-borda-forte: #7a756c;
+    --papel-prisao: #741223;
+    --papel-penhora: #256778;
 
     color-scheme: light;
   }
