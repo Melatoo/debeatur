@@ -34,11 +34,12 @@ confundido com outro.
 ## O demonstrativo
 
 Na tela, o demonstrativo abre com o cabeçalho (`Demonstrativo atualizado até dd/mm/aaaa`, processo e
-marca de segredo de justiça) e a barra de ações (`Copiar tabela`, `Baixar Excel`, `Salvar`/`Salvo`,
-`Baixar PDF`). Logo abaixo vem a **faixa de KPIs contínua**, dividida por fios verticais: o
-`Total da execução` em destaque editorial (`Newsreader`), seguido do `Rito da prisão`, do
-`Rito da penhora` e de `Multa e honorários art. 523` (quando aplicáveis), com o símbolo `R$`
-suavizado para o olho ir direto aos algarismos.
+marca de segredo de justiça) e a barra de ações (`Copiar tabela`, `Baixar Excel`, `Imprimir`,
+`Salvar`/`Salvo`, `Baixar PDF`). Logo abaixo vem a **faixa de KPIs contínua**, dividida por fios
+verticais: o `Total da execução` em destaque editorial (`Newsreader`), seguido, com ritos separados,
+do `Rito da prisão`, do `Rito da penhora` e de `Art. 523 (10% + 10%)` (quando aplicável); sem
+separação de ritos, de `Débito atualizado`, `Abatimentos` e `Art. 523 (10% + 10%)` (quando
+aplicáveis), sempre com o símbolo `R$` suavizado para o olho ir direto aos algarismos.
 
 O conteúdo detalhado se organiza em **abas sublinhadas acessíveis** (`role="tablist"`, navegação por
 setas):
@@ -399,6 +400,9 @@ canônica) e as telas editoriais divididas de login e convite (`Acesso.tsx`, `Co
 
 - **Componentes nomeados do demonstrativo:** `CabecalhoProcesso`, `Parametros`, `TotalRito`,
   `TabelaMemoria`, `Procedencia` e `Situacao` ainda vivem dentro do `Demonstrativo.tsx`.
-- **Impressão avançada e PDF do servidor:** na impressão do navegador, a tabela ainda sai em 8pt e
-  retrato fixo (sem `@page` paisagem acima de sete colunas, cabeçalho/rodapé de página ou
-  `.marca-pagina` repetida); e o PDF do `debeatur-api` ainda usa Helvetica e paleta própria.
+- **Impressão avançada e PDF do servidor:** na impressão do navegador (`@media print`, base `10pt`),
+  a tabela ainda sai em `8pt` e alguns rótulos, legendas e metadados auxiliares (`.selo-segredo`,
+  `.kpi-moeda`, `.kpi-detalhe`, rótulos em `rem` abaixo de `0.9rem`) ainda ficam entre `7.2pt` e
+  `8.5pt`, além de retrato fixo (sem `@page` paisagem acima de sete colunas, cabeçalho/rodapé de
+  página ou `.marca-pagina` repetida); e o PDF do `debeatur-api` ainda usa Helvetica e paleta
+  própria.

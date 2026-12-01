@@ -48,6 +48,7 @@ import {
   IconeCalculo,
   IconeChevron,
   IconeLua,
+  IconeMais,
   IconeSair,
   IconeSalvos,
   IconeSol,
@@ -874,6 +875,11 @@ function App() {
   const resumoOutras =
     parcelas.length > 0 ? `${parcelas.length} ${parcelas.length === 1 ? 'parcela' : 'parcelas'}` : ''
 
+  function novoCalculo() {
+    setVisualizacao('calculo')
+    if (!emBranco || calculo) limpar()
+  }
+
   return (
     <div className={barraRecolhida ? 'app-shell recolhida' : 'app-shell'}>
       <aside className="barra-lateral" aria-label="Menu do aplicativo">
@@ -895,6 +901,16 @@ function App() {
             <IconeBarraLateral />
           </button>
         </div>
+
+        <button
+          type="button"
+          className="nav-item botao-novo-calculo"
+          title={barraRecolhida ? 'Novo cálculo' : undefined}
+          onClick={novoCalculo}
+        >
+          <IconeMais />
+          <span className="nav-rotulo">Novo cálculo</span>
+        </button>
 
         <nav className="nav-principal" aria-label="Navegação principal">
           <button

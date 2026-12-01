@@ -134,6 +134,18 @@ html {
   color: var(--destaque);
 }
 
+.botao-novo-calculo {
+  background: var(--destaque);
+  color: var(--destaque-texto);
+  font-weight: 600;
+}
+
+.botao-novo-calculo:hover {
+  background: var(--destaque-hover);
+  border-color: transparent;
+  color: var(--destaque-texto);
+}
+
 .rodape-barra {
   display: flex;
   flex-wrap: wrap;
