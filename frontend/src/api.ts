@@ -77,11 +77,13 @@ export interface PensaoRequest {
   valoresFixos?: ValorFixoRequest[]
   /** Base a partir de cada mês, se ela mudou depois do início; a base acima vale até a primeira. */
   mudancasBase?: MudancaBaseRequest[]
-  /** Se a parcela de dezembro dobra com o 13º salário. */
+  /** Se dezembro soma um mês cheio com o 13º salário (o dobro, sem o pro rata). */
   decimoTerceiro?: boolean
   diaVencimento: number
   primeiroMes: string
   ultimoMes: string
+  /** Primeira e última parcela proporcionais aos dias; sem ele, todas são do mês cheio, como na planilha da DPMG. */
+  proRata?: ProRataRequest
   inicioJuros: InicioJuros
   /** Obrigatória com juros desde a citação. */
   citacao: string | null
@@ -95,6 +97,16 @@ export interface PensaoRequest {
   /** Quais parcelas vão para a prisão; sem ela, a API segue a lei, a regra dos cálculos salvos antes da opção. */
   regraRitos?: RegraRitos
 }
+
+/** A primeira parcela vale do `diaInicial` ao fim do mês, e a última do dia 1 ao `diaFinal`. */
+export interface ProRataRequest {
+  diaInicial: number
+  diaFinal: number
+  contagem: ContagemDias
+}
+
+/** Dias corridos sobre os dias de cada mês, ou mês comercial de 30 dias. */
+export type ContagemDias = 'DIAS_DO_MES' | 'MES_COMERCIAL'
 
 /** Recusa o pagamento a maior ou o deixa como crédito no próprio mês, corrigido e com juros, como a planilha da DPMG. */
 export type ExcedentePagamento = 'RECUSAR' | 'CREDITO_NO_MES'
@@ -142,7 +154,10 @@ export interface LinhaDemonstrativo {
   pensao: MesPensao | null
 }
 
-/** O devido sai da base do mês (em dobro em dezembro, com o 13º); o valor original da linha é o devido menos o pago. */
+/**
+ * O devido sai da base do mês (em dezembro, com o 13º, soma-se um mês cheio: o dobro, sem o pro rata); o valor
+ * original da linha é o devido menos o pago.
+ */
 export interface MesPensao {
   /** AAAA-MM */
   mes: string
@@ -152,6 +167,10 @@ export interface MesPensao {
   valorPago: number
   /** Se o devido inclui o 13º salário. Ausente nas respostas anteriores a ele. */
   decimoTerceiro?: boolean
+  /** Dias devidos no mês, com o pro rata da primeira e da última parcela; ausente no mês cheio. */
+  dias?: number
+  /** Divisor do pro rata: os dias do mês ou 30; ausente no mês cheio. */
+  diasDoMes?: number
 }
 
 export type Rito = 'PRISAO' | 'PENHORA'

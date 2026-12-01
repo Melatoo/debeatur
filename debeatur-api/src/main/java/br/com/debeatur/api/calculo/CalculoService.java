@@ -3,6 +3,7 @@ package br.com.debeatur.api.calculo;
 import br.com.debeatur.core.Dinheiro;
 import br.com.debeatur.core.alimentos.DemonstrativoPorRito;
 import br.com.debeatur.core.alimentos.Pensao;
+import br.com.debeatur.core.alimentos.ProRata;
 import br.com.debeatur.core.alimentos.TotalComAbatimentos;
 import br.com.debeatur.core.calculo.Demonstrativo;
 import br.com.debeatur.core.calculo.MotorCalculo;
@@ -124,8 +125,10 @@ public class CalculoService {
             Parcela saldo = saldos.get(i);
             // Com a base que muda, só os meses em salário mínimo mostram o salário.
             BigDecimal salario = dominio.base().vigente(devida.mes()).usaSalarioMinimo() ? devida.base().valor() : null;
+            ProRata.Fracao fracao = devida.fracao();
             memoria.put(saldo, new DemonstrativoResponse.MesPensao(devida.mes(), salario, devido.valor(),
-                    devido.menos(saldo.valor()).valor(), devida.comDecimoTerceiro()));
+                    devido.menos(saldo.valor()).valor(), devida.comDecimoTerceiro(),
+                    fracao == null ? null : fracao.dias(), fracao == null ? null : fracao.diasDoMes()));
         }
         return new ParcelasDaPensao(saldos, memoria);
     }

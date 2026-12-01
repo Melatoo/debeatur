@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest'
 import type { PensaoRequest } from './api'
 import {
   descreverPensao,
+  descreverProRata,
   erroDasMudancasDaBase,
   erroDasMudancasDosRendimentos,
+  erroDoDiaProRata,
   erroDoDiaVencimento,
+  erroDoPeriodoProRata,
   erroDosValoresFixos,
   mudancaBaseVazia,
   paraPensao,
@@ -23,6 +26,27 @@ describe('erroDoDiaVencimento', () => {
 
   it.each(['0', '32', '10,5', '1.0', 'dez', '-3', '100'])('recusa %j com exemplo', (dia) => {
     expect(erroDoDiaVencimento(dia)).toBe('Informe um dia de 1 a 31, só com números (ex.: 10).')
+  })
+})
+
+describe('erroDoDiaProRata', () => {
+  it('aceita os dias que o mês tem', () => {
+    expect(erroDoDiaProRata('29', '2024-02')).toBe('')
+    expect(erroDoDiaProRata('31', '')).toBe('')
+    expect(erroDoDiaProRata('', '2024-02')).toBe('')
+  })
+
+  it('recusa o dia que o mês não tem', () => {
+    expect(erroDoDiaProRata('30', '2024-02')).toBe('Informe um dia de 1 a 29, que 02/2024 tem.')
+    expect(erroDoDiaProRata('0', '2024-03')).toBe('Informe um dia de 1 a 31, que 03/2024 tem.')
+    expect(erroDoDiaProRata('dez', '')).toBe('Informe um dia de 1 a 31.')
+  })
+
+  it('na pensão de um mês só, recusa o fim antes do começo', () => {
+    const p = { primeiroMes: '2024-01', ultimoMes: '2024-01', diaInicial: '20', diaFinal: '10' }
+    expect(erroDoPeriodoProRata(p)).toBe('Na pensão de um mês só, o dia final não pode vir antes do inicial.')
+    expect(erroDoPeriodoProRata({ ...p, ultimoMes: '2024-02' })).toBe('')
+    expect(erroDoPeriodoProRata({ ...p, diaFinal: '20' })).toBe('')
   })
 })
 
@@ -58,6 +82,18 @@ describe('paraPensao', () => {
     expect(
       paraPensao({ ...base, percentual: '30', pagamentos, pagoAMaiorComoCredito: false }, false).excedentePagamento,
     ).toBe('RECUSAR')
+  })
+
+  it('manda o pro rata só marcado', () => {
+    expect(paraPensao({ ...base, percentual: '30', diaInicial: '15', diaFinal: '20' }, false)).not.toHaveProperty('proRata')
+    const pedido = paraPensao(
+      { ...base, percentual: '30', proRata: true, diaInicial: ' 15 ', diaFinal: '20', contagemDias: 'MES_COMERCIAL' },
+      false,
+    )
+    expect(pedido.proRata).toEqual({ diaInicial: 15, diaFinal: 20, contagem: 'MES_COMERCIAL' })
+    expect(descreverProRata(pedido)).toBe(
+      'Primeira e última parcela proporcionais aos dias, de 15/01/2025 a 20/12/2025, em mês comercial de 30 dias',
+    )
   })
 
   it('em valor fixo, manda os períodos sem percentual', () => {

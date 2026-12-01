@@ -90,6 +90,57 @@ class AlimentosPropriedadesTest {
     }
 
     @Test
+    void proRataSoReduzAPrimeiraEAUltimaEDiaUmAteOFimEhOMesCheio() {
+        // Sorteio à parte, para não mudar os casos das outras propriedades.
+        SplittableRandom dias = new SplittableRandom(SEMENTE + 109);
+        paraCadaCaso((n, caso) -> {
+            Pensao cheia = caso.pensao();
+            YearMonth primeiro = cheia.primeiroMes();
+            YearMonth ultimo = cheia.ultimoMes();
+            ProRata.ContagemDias contagem = dias.nextBoolean()
+                    ? ProRata.ContagemDias.DIAS_DO_MES : ProRata.ContagemDias.MES_COMERCIAL;
+            int diaInicial = dias.nextInt(1, primeiro.lengthOfMonth() + 1);
+            int diaFinal = dias.nextInt(primeiro.equals(ultimo) ? diaInicial : 1, ultimo.lengthOfMonth() + 1);
+            List<Pensao.ParcelaDoMes> semProRata = cheia.parcelasPorMes(salarioMinimo);
+            List<Pensao.ParcelaDoMes> comProRata = comProRata(cheia, new ProRata(diaInicial, diaFinal, contagem))
+                    .parcelasPorMes(salarioMinimo);
+
+            assertThat(comProRata).as("caso %d: mesma quantidade de parcelas", n).hasSameSizeAs(semProRata);
+            for (int i = 0; i < semProRata.size(); i++) {
+                Pensao.ParcelaDoMes antes = semProRata.get(i);
+                Pensao.ParcelaDoMes depois = comProRata.get(i);
+                boolean nasPontas = antes.mes().equals(primeiro) || antes.mes().equals(ultimo);
+                if (!nasPontas) {
+                    assertThat(depois.parcela()).as("caso %d, %s: mês do meio intacto", n, antes.mes())
+                            .isEqualTo(antes.parcela());
+                    continue;
+                }
+                assertThat(depois.parcela().valor()).as("caso %d, %s: não passa do mês cheio", n, antes.mes())
+                        .isLessThanOrEqualTo(antes.parcela().valor());
+                assertThat(depois.parcela().valor()).as("caso %d, %s: positivo", n, antes.mes())
+                        .isGreaterThan(Dinheiro.ZERO);
+                assertThat(depois.parcela().inicioCorrecao()).as("caso %d, %s: vence no mês", n, antes.mes())
+                        .isAfterOrEqualTo(antes.parcela().inicioCorrecao())
+                        .matches(d -> YearMonth.from(d).equals(antes.mes()));
+                if (depois.fracao() != null) {
+                    assertThat(depois.fracao().dias()).as("caso %d, %s: dias", n, antes.mes())
+                            .isBetween(1, depois.fracao().diasDoMes() - 1);
+                }
+            }
+
+            List<Parcela> diasCheios = comProRata(cheia, new ProRata(1, ultimo.lengthOfMonth(), contagem))
+                    .parcelas(salarioMinimo);
+            assertThat(diasCheios).as("caso %d: do dia 1 ao último dia é o mês cheio", n)
+                    .isEqualTo(cheia.parcelas(salarioMinimo));
+        });
+    }
+
+    private static Pensao comProRata(Pensao p, ProRata proRata) {
+        return new Pensao(p.base(), p.diaVencimento(), p.primeiroMes(), p.ultimoMes(), p.inicioJuros(), p.citacao(),
+                p.decimoTerceiro(), proRata);
+    }
+
+    @Test
     void pagamentoParcialSaiDaParcelaDoMesSemMexerNasDatas() {
         paraCadaCaso((n, caso) -> {
             List<Parcela> parcelas = caso.pensao().parcelas(salarioMinimo);

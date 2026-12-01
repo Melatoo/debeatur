@@ -416,6 +416,54 @@ class CalculoPensaoControllerTest {
     }
 
     @Test
+    void proRataNaPrimeiraENaUltimaParcela() {
+        String pensao = """
+                {"base": "RENDIMENTOS", "percentual": 30, "rendimentos": 3000.00, "decimoTerceiro": true,
+                 "diaVencimento": 10, "primeiroMes": "2023-12", "ultimoMes": "2024-01",
+                 "proRata": {"diaInicial": 15, "diaFinal": 20, "contagem": "DIAS_DO_MES"},
+                 "inicioJuros": "VENCIMENTO"}
+                """;
+
+        // 17/31 de R$ 900,00 = R$ 493,55, mais o 13º inteiro; 20/31 de R$ 900,00 = R$ 580,65
+        assertThat(calcular(requisicao(pensao, null))).hasStatusOk().bodyJson()
+                .hasPathSatisfying("$.linhas[0].descricao",
+                        v -> v.assertThat().isEqualTo("Alimentos 12/2023 (17/31 dias) e 13º salário"))
+                .hasPathSatisfying("$.linhas[0].valorOriginal", v -> v.assertThat().asNumber().isEqualTo(1393.55))
+                .hasPathSatisfying("$.linhas[0].inicioCorrecao", v -> v.assertThat().isEqualTo("2023-12-15"))
+                .hasPathSatisfying("$.linhas[0].pensao.dias", v -> v.assertThat().asNumber().isEqualTo(17))
+                .hasPathSatisfying("$.linhas[0].pensao.diasDoMes", v -> v.assertThat().asNumber().isEqualTo(31))
+                .hasPathSatisfying("$.linhas[1].valorOriginal", v -> v.assertThat().asNumber().isEqualTo(580.65))
+                .hasPathSatisfying("$.linhas[1].pensao.dias", v -> v.assertThat().asNumber().isEqualTo(20))
+                .hasPathSatisfying("$.total", v -> v.assertThat().asNumber().isEqualTo(1974.2));
+    }
+
+    @Test
+    void semProRataAMemoriaNaoTemDias() {
+        String pensao = """
+                {"base": "RENDIMENTOS", "percentual": 30, "rendimentos": 3000.00,
+                 "diaVencimento": 10, "primeiroMes": "2024-01", "ultimoMes": "2024-01", "inicioJuros": "VENCIMENTO"}
+                """;
+
+        assertThat(calcular(requisicao(pensao, null))).hasStatusOk().bodyJson()
+                .doesNotHavePath("$.linhas[0].pensao.dias")
+                .doesNotHavePath("$.linhas[0].pensao.diasDoMes");
+    }
+
+    @Test
+    void recusaProRataComDiaForaDoMes() {
+        String pensao = """
+                {"base": "RENDIMENTOS", "percentual": 30, "rendimentos": 3000.00,
+                 "diaVencimento": 10, "primeiroMes": "2024-01", "ultimoMes": "2024-02",
+                 "proRata": {"diaInicial": 15, "diaFinal": 30, "contagem": "MES_COMERCIAL"},
+                 "inicioJuros": "VENCIMENTO"}
+                """;
+
+        assertThat(calcular(requisicao(pensao, null))).hasStatus(400).bodyJson()
+                .hasPathSatisfying("$.detail", v -> v.assertThat().asString().contains("dia final (30)"));
+        assertThat(calcular(requisicao(pensao.replace("\"diaFinal\": 30, ", ""), null))).hasStatus(400);
+    }
+
+    @Test
     void pensaoEmRendimentosQueMudam() {
         String pensao = """
                 {"base": "RENDIMENTOS", "percentual": 30, "rendimentos": 3000.00,

@@ -1,0 +1,170 @@
+{
+  "dataBase": "2024-06-30",
+  "regime": {
+    "nome": "Cível padrão TJMG (tabela CGJ: INPC até 07/2024; Lei 14.905/2024)",
+    "regras": [
+      {
+        "inicio": "1994-07",
+        "fim": "2024-07",
+        "correcao": "INPC",
+        "juros": "TAXA_FIXA",
+        "percentualJurosMensal": 1,
+        "ultimoDiaTaxaFixa": null,
+        "descricaoJuros": "1% a.m."
+      },
+      {
+        "inicio": "2024-08",
+        "fim": "2024-08",
+        "correcao": "IPCA",
+        "juros": "TRANSICAO_TAXA_LEGAL",
+        "percentualJurosMensal": 1,
+        "ultimoDiaTaxaFixa": "2024-08-29",
+        "descricaoJuros": "1% a.m. até 29/08/2024 e taxa legal pro rata nos dias seguintes"
+      },
+      {
+        "inicio": "2024-09",
+        "fim": null,
+        "correcao": "IPCA",
+        "juros": "TAXA_LEGAL",
+        "percentualJurosMensal": null,
+        "ultimoDiaTaxaFixa": null,
+        "descricaoJuros": "Taxa legal (Res. CMN 5.171/2024)"
+      }
+    ]
+  },
+  "linhas": [
+    {
+      "descricao": "Alimentos 03/2024 (17/31 dias)",
+      "valorOriginal": 232.3,
+      "inicioCorrecao": "2024-03-15",
+      "inicioJuros": "2024-03-15",
+      "fatorCorrecao": 1.010232822338,
+      "valorCorrigido": 234.68,
+      "percentualJuros": 3,
+      "valorJuros": 7.04,
+      "subtotal": 241.72,
+      "rito": null,
+      "pensao": {
+        "mes": "2024-03",
+        "salarioMinimo": 1412,
+        "valorDevido": 232.3,
+        "valorPago": 0,
+        "decimoTerceiro": false,
+        "dias": 17,
+        "diasDoMes": 31
+      }
+    },
+    {
+      "descricao": "Alimentos 04/2024",
+      "valorOriginal": 423.6,
+      "inicioCorrecao": "2024-04-10",
+      "inicioJuros": "2024-04-10",
+      "fatorCorrecao": 1.00831702,
+      "valorCorrigido": 427.12,
+      "percentualJuros": 2,
+      "valorJuros": 8.54,
+      "subtotal": 435.66,
+      "rito": null,
+      "pensao": {
+        "mes": "2024-04",
+        "salarioMinimo": 1412,
+        "valorDevido": 423.6,
+        "valorPago": 0,
+        "decimoTerceiro": false
+      }
+    },
+    {
+      "descricao": "Alimentos 05/2024",
+      "valorOriginal": 423.6,
+      "inicioCorrecao": "2024-05-10",
+      "inicioJuros": "2024-05-10",
+      "fatorCorrecao": 1.0046,
+      "valorCorrigido": 425.55,
+      "percentualJuros": 1,
+      "valorJuros": 4.26,
+      "subtotal": 429.81,
+      "rito": null,
+      "pensao": {
+        "mes": "2024-05",
+        "salarioMinimo": 1412,
+        "valorDevido": 423.6,
+        "valorPago": 0,
+        "decimoTerceiro": false
+      }
+    },
+    {
+      "descricao": "Alimentos 06/2024 (20/30 dias)",
+      "valorOriginal": 282.4,
+      "inicioCorrecao": "2024-06-10",
+      "inicioJuros": "2024-06-10",
+      "fatorCorrecao": 1,
+      "valorCorrigido": 282.4,
+      "percentualJuros": 0,
+      "valorJuros": 0,
+      "subtotal": 282.4,
+      "rito": null,
+      "pensao": {
+        "mes": "2024-06",
+        "salarioMinimo": 1412,
+        "valorDevido": 282.4,
+        "valorPago": 0,
+        "decimoTerceiro": false,
+        "dias": 20,
+        "diasDoMes": 30
+      }
+    }
+  ],
+  "totalCorrigido": 1369.75,
+  "totalJuros": 19.84,
+  "debitoAtualizado": 1389.59,
+  "multaArt523": 0,
+  "honorariosArt523": 0,
+  "abatimentos": [],
+  "totalAbatido": 0,
+  "total": 1389.59,
+  "ritos": null,
+  "series": [
+    {
+      "serie": "IPCA",
+      "descricao": "IPCA (IBGE)",
+      "fonte": "SGS/BCB, série 433",
+      "capturadaEm": "2026-11-24T00:20:12.449711Z",
+      "snapshot": false,
+      "valores": [
+        {
+          "mes": "2024-03",
+          "valor": 0.16
+        },
+        {
+          "mes": "2024-04",
+          "valor": 0.38
+        },
+        {
+          "mes": "2024-05",
+          "valor": 0.46
+        }
+      ]
+    },
+    {
+      "serie": "INPC",
+      "descricao": "INPC (IBGE)",
+      "fonte": "SGS/BCB, série 188",
+      "capturadaEm": "2026-11-22T21:36:38.028096Z",
+      "snapshot": false,
+      "valores": [
+        {
+          "mes": "2024-03",
+          "valor": 0.19
+        },
+        {
+          "mes": "2024-04",
+          "valor": 0.37
+        },
+        {
+          "mes": "2024-05",
+          "valor": 0.46
+        }
+      ]
+    }
+  ]
+}

@@ -62,6 +62,8 @@ const ehParcela = (v: unknown) =>
 
 const ehPensao = (v: unknown) =>
   comTextos(v, ['base', 'percentual', 'rendimentos', 'diaVencimento', 'primeiroMes', 'ultimoMes', 'inicioJuros', 'citacao', 'ajuizamento']) &&
+  comTextos(v, ['diaInicial', 'diaFinal', 'contagemDias']) &&
+  typeof v.proRata === 'boolean' &&
   typeof v.decimoTerceiro === 'boolean' &&
   typeof v.pagoAMaiorComoCredito === 'boolean' &&
   listaDe(v.valoresFixos, (f) => comTextos(f, ['aPartirDe', 'valor'])) &&
@@ -140,6 +142,13 @@ function semMudancasBase(rascunho: unknown): unknown {
   return { ...rascunho, pensao: { ...rascunho.pensao, mudancasBase: [] } }
 }
 
+/** Rascunho de antes do pro rata: todas as parcelas do mês cheio, como antes. */
+function semProRata(rascunho: unknown): unknown {
+  if (!ehObjeto(rascunho) || !ehObjeto(rascunho.pensao) || 'proRata' in rascunho.pensao) return rascunho
+  const { proRata, diaInicial, diaFinal, contagemDias } = pensaoVazia()
+  return { ...rascunho, pensao: { ...rascunho.pensao, proRata, diaInicial, diaFinal, contagemDias } }
+}
+
 /**
  * A versão 1 só tinha a pensão em salário mínimo: base, rendimentos, valores fixos, 13º e
  * abatimentos entram com o valor do formulário em branco. O resto é conferido por {@link ehRascunho}.
@@ -155,10 +164,12 @@ function interpretar(texto: string): RascunhoSalvo | null {
   try {
     const salvo: unknown = JSON.parse(texto)
     if (!ehObjeto(salvo) || (salvo.versao !== VERSAO && salvo.versao !== 1)) return null
-    const rascunho = semMudancasBase(
-      semExcedentePagamento(
-        semMudancasRendimentos(
-          semRegraRitos(semBaseHonorarios(semTema1368(salvo.versao === 1 ? daVersao1(salvo.rascunho) : salvo.rascunho))),
+    const rascunho = semProRata(
+      semMudancasBase(
+        semExcedentePagamento(
+          semMudancasRendimentos(
+            semRegraRitos(semBaseHonorarios(semTema1368(salvo.versao === 1 ? daVersao1(salvo.rascunho) : salvo.rascunho))),
+          ),
         ),
       ),
     )

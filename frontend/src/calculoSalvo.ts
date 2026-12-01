@@ -2,7 +2,7 @@ import type { CalculoRequest, Regime, ResumoCalculo } from './api'
 import { data } from './formato'
 import { fimDoMesAnterior, parcelaVazia } from './caso'
 import { paraCampo } from './numero'
-import { pensaoVazia, type PensaoEditavel } from './pensao'
+import { diasDoMes, pensaoVazia, type PensaoEditavel } from './pensao'
 import { iguais, type Rascunho } from './rascunho'
 import { paraEditavel } from './regime'
 
@@ -43,6 +43,10 @@ function paraPensaoEditavel(p: NonNullable<CalculoRequest['pensao']>): PensaoEdi
     diaVencimento: String(p.diaVencimento),
     primeiroMes: p.primeiroMes,
     ultimoMes: p.ultimoMes,
+    proRata: p.proRata != null,
+    diaInicial: p.proRata ? String(p.proRata.diaInicial) : '',
+    diaFinal: p.proRata ? String(p.proRata.diaFinal) : '',
+    contagemDias: p.proRata?.contagem ?? vazia.contagemDias,
     inicioJuros: p.inicioJuros,
     citacao: p.citacao ?? '',
     pagamentos: (p.pagamentos ?? []).map((pg) => ({ mes: pg.mes, valor: reais(pg.valor) })),
@@ -179,7 +183,8 @@ export function novaDataBase(dataBase: string, hoje = new Date()): string | null
 /** O caso trazido para hoje e, se a pensão foi estendida, de que mês a que mês foi a última parcela. */
 export interface Atualizacao {
   rascunho: Rascunho
-  ultimaParcela: { de: string; para: string } | null
+  /** Com o pro rata, `diaFinal` é o dia final de antes, que também mudou. */
+  ultimaParcela: { de: string; para: string; diaFinal?: string } | null
 }
 
 /**
@@ -189,16 +194,26 @@ export interface Atualizacao {
  * última parcela já ia além (um fim fixado no título, como a maioridade), fica como estava. No
  * caso ambíguo (a pensão terminou justamente no mês da data-base antiga), ela é estendida, e quem
  * abre é avisado do mês de antes para poder voltá-lo.
+ * <p>
+ * Com o pro rata, a pensão em curso tem a última parcela até o fim do mês, e o dia final vai ao
+ * último dia do mês novo, que continua cheio. O dia final antes do fim do mês é a pensão que
+ * terminou no meio dele (exoneração, maioridade): um fim fixado, que fica como estava.
  */
 export function atualizarRascunho(rascunho: Rascunho, hoje = new Date()): Atualizacao {
   const dataBase = novaDataBase(rascunho.dataBase, hoje)
   if (!dataBase) return { rascunho, ultimaParcela: null }
-  const de = rascunho.pensao.ultimoMes
+  const { pensao } = rascunho
+  const de = pensao.ultimoMes
   const para = dataBase.slice(0, 7)
-  const emCurso = rascunho.comPensao && de === rascunho.dataBase.slice(0, 7) && de < para
+  // o mesmo critério do motor (ProRata): no mês comercial, o 30 e o 31 também fecham o mês
+  const dia = Number(pensao.diaFinal.trim())
+  const ateOFimDoMes =
+    !pensao.proRata || dia === diasDoMes(de) || (pensao.contagemDias === 'MES_COMERCIAL' && dia >= 30)
+  const emCurso = rascunho.comPensao && de === rascunho.dataBase.slice(0, 7) && de < para && ateOFimDoMes
   if (!emCurso) return { rascunho: { ...rascunho, dataBase }, ultimaParcela: null }
+  const diaFinal = pensao.proRata ? String(diasDoMes(para)) : pensao.diaFinal
   return {
-    rascunho: { ...rascunho, dataBase, pensao: { ...rascunho.pensao, ultimoMes: para } },
-    ultimaParcela: { de, para },
+    rascunho: { ...rascunho, dataBase, pensao: { ...pensao, ultimoMes: para, diaFinal } },
+    ultimaParcela: pensao.proRata ? { de, para, diaFinal: pensao.diaFinal } : { de, para },
   }
 }

@@ -75,6 +75,19 @@ class ContratoFixturesE2eTest {
                 .as("demonstrativo-rendimentos.json").isEmpty();
     }
 
+    /** Com o pro rata, os meses parciais trazem {@code dias} e {@code diasDoMes}, que o mês cheio omite. */
+    @Test
+    void oPedidoComProRataEAceitoEODemonstrativoTemAFormaDaFixture() {
+        seriesFicticias();
+
+        MvcTestResult resposta = mvc.post().uri("/api/calculos").contentType(MediaType.APPLICATION_JSON)
+                .content(fixture("pedido-pro-rata.json")).exchange();
+
+        assertThat(resposta).as("POST /api/calculos com pedido-pro-rata.json").hasStatusOk();
+        assertThat(diferencasDeForma(arvore("demonstrativo-pro-rata.json"), json.readTree(corpo(resposta))))
+                .as("demonstrativo-pro-rata.json").isEmpty();
+    }
+
     @Test
     void oRegimePadraoEIgualAFixture() {
         MvcTestResult resposta = mvc.get().uri("/api/regimes/padrao").exchange();

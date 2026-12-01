@@ -1,5 +1,6 @@
 import type {
   AbatimentoRequest,
+  ContagemDias,
   InicioJuros,
   MudancaBaseRequest,
   PagamentoRequest,
@@ -8,7 +9,7 @@ import type {
   ValorFixoRequest,
 } from './api'
 import { exigirDecimal, paraCampo } from './numero'
-import { moeda, mes } from './formato'
+import { data, moeda, mes } from './formato'
 
 /** Base a partir de um mês, como o formulário a guarda: os campos que a base não usa ficam em branco. */
 export interface MudancaBaseEditavel {
@@ -44,6 +45,13 @@ export interface PensaoEditavel {
   diaVencimento: string
   primeiroMes: string
   ultimoMes: string
+  /** Primeira e última parcela proporcionais aos dias; desmarcado, todas são do mês cheio (DPMG). */
+  proRata: boolean
+  /** Dia em que a obrigação começa, no mês da primeira parcela. */
+  diaInicial: string
+  /** Último dia devido, no mês da última parcela. */
+  diaFinal: string
+  contagemDias: ContagemDias
   inicioJuros: InicioJuros
   citacao: string
   pagamentos: PagamentoRequest[]
@@ -64,6 +72,10 @@ export const pensaoVazia = (): PensaoEditavel => ({
   diaVencimento: '10',
   primeiroMes: '',
   ultimoMes: '',
+  proRata: false,
+  diaInicial: '',
+  diaFinal: '',
+  contagemDias: 'DIAS_DO_MES',
   inicioJuros: 'VENCIMENTO',
   citacao: '',
   pagamentos: [],
@@ -86,6 +98,35 @@ export function erroDoDiaVencimento(texto: string): string {
     return 'Informe um dia de 1 a 31, só com números (ex.: 10).'
   }
   return ''
+}
+
+/** Dias do mês AAAA-MM. */
+export const diasDoMes = (aaaaMm: string) => {
+  const [ano, m] = aaaaMm.split('-').map(Number)
+  return new Date(ano, m, 0).getDate()
+}
+
+/**
+ * Mensagem para um dia do pro rata, ou '' se ele vale no mês. Vazio fica a cargo do `required`.
+ *
+ * @param aaaaMm mês da primeira parcela (dia inicial) ou da última (dia final); vazio, só confere 1 a 31
+ */
+export function erroDoDiaProRata(texto: string, aaaaMm: string): string {
+  const dia = texto.trim()
+  if (!dia) return ''
+  const ultimo = aaaaMm ? diasDoMes(aaaaMm) : 31
+  if (!/^\d{1,2}$/.test(dia) || Number(dia) < 1 || Number(dia) > ultimo) {
+    return aaaaMm ? `Informe um dia de 1 a ${ultimo}, que ${mes(aaaaMm)} tem.` : 'Informe um dia de 1 a 31.'
+  }
+  return ''
+}
+
+/** Mensagem para a pensão de um mês só que termina antes de começar, ou ''. */
+export function erroDoPeriodoProRata(p: Pick<PensaoEditavel, 'primeiroMes' | 'ultimoMes' | 'diaInicial' | 'diaFinal'>): string {
+  if (!p.primeiroMes || p.primeiroMes !== p.ultimoMes) return ''
+  const de = Number(p.diaInicial.trim())
+  const ate = Number(p.diaFinal.trim())
+  return de && ate && ate < de ? 'Na pensão de um mês só, o dia final não pode vir antes do inicial.' : ''
 }
 
 /**
@@ -187,6 +228,10 @@ export function paraPensao(p: PensaoEditavel, separarRitos: boolean, ritosPelaLe
     diaVencimento: Number(p.diaVencimento.trim()),
     primeiroMes: p.primeiroMes,
     ultimoMes: p.ultimoMes,
+    // Só marcado, para que os pedidos sem ele fiquem como antes da opção.
+    ...(p.proRata && {
+      proRata: { diaInicial: Number(p.diaInicial.trim()), diaFinal: Number(p.diaFinal.trim()), contagem: p.contagemDias },
+    }),
     inicioJuros: p.inicioJuros,
     citacao: p.inicioJuros === 'CITACAO' ? p.citacao : null,
     pagamentos: p.pagamentos.map((pg) => ({ ...pg, valor: exigirDecimal(pg.valor, 'Valor pago') })),
@@ -234,6 +279,16 @@ function descreverMudancasDaBase(mudancas: MudancaBaseRequest[]): string {
       return `; a partir de ${mes(m.aPartirDe)}, ${base}`
     })
     .join('')
+}
+
+/** O pro rata do pedido em uma frase, igual na tela e no PDF; '' sem ele. */
+export function descreverProRata(p: PensaoRequest): string {
+  if (!p.proRata) return ''
+  const dia = (aaaaMm: string, d: number) => data(`${aaaaMm}-${String(d).padStart(2, '0')}`)
+  return `Primeira e última parcela proporcionais aos dias, de ${dia(p.primeiroMes, p.proRata.diaInicial)} a ${dia(
+    p.ultimoMes,
+    p.proRata.diaFinal,
+  )}, ${p.proRata.contagem === 'MES_COMERCIAL' ? 'em mês comercial de 30 dias' : 'sobre os dias de cada mês'}`
 }
 
 /** A pensão do pedido em uma frase, igual na tela e no PDF. */

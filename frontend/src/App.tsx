@@ -76,7 +76,7 @@ interface Origem {
   /** O regime salvo diante do padrão de hoje: um padrão antigo pede aviso quando os índices são os de hoje. */
   regime: RegimeSalvo
   /** Na atualização, a última parcela da pensão em curso antes e depois de estendida; nula se não mudou. */
-  ultimaParcela: { de: string; para: string } | null
+  ultimaParcela: { de: string; para: string; diaFinal?: string } | null
 }
 
 /** O caso que o "Limpar" ou a abertura de um cálculo salvo tirou da tela, para o "Desfazer" devolver. */
@@ -731,7 +731,9 @@ function App() {
     if (o.modo === 'duplicar') return `Cópia do cálculo salvo ${nome}.`
     if (o.modo === 'atualizar') {
       const estendida = o.ultimaParcela
-        ? ` A última parcela passou de ${mes(o.ultimaParcela.de)} para ${mes(o.ultimaParcela.para)}, com as que venceram desde então; se a pensão terminou antes, corrija a última parcela.`
+        ? ` A última parcela passou de ${mes(o.ultimaParcela.de)} para ${mes(o.ultimaParcela.para)}, com as que venceram desde então; se a pensão terminou antes, corrija a última parcela${
+            o.ultimaParcela.diaFinal ? ` e o dia final (era ${o.ultimaParcela.diaFinal})` : ''
+          }.`
         : ''
       return `Atualização do cálculo salvo ${nome}, com os índices de hoje.${estendida} Salve para guardá-la.`
     }

@@ -87,8 +87,9 @@ O MVP está pronto para uso em processo real quando:
    abatimentos, decididos em 14/11/2026, também.
 3. **Regime configurável:** o padrão do TJMG e um regime próprio por cálculo. *Feito, com o
    regime do Tema 1368 para o título omisso (#28).*
-4. **Pro rata die:** termos iniciais e data-base no meio do mês (#3). *Em parte: só a virada de
-   agosto/2024 é proporcional; o resto do cálculo é mensal.*
+4. **Pro rata die:** termos iniciais e data-base no meio do mês (#3). *Em parte: a virada de
+   agosto/2024 é proporcional, e a primeira e a última parcela da pensão podem ser, por opção do
+   cálculo (#109); a correção e os juros continuam mensais.*
 5. **Salva cálculos:** reabrir e atualizar um cálculo, com snapshot dos índices usados.
    *Feito (#4).*
 6. **Exporta PDF:** demonstrativo com memória de cálculo, total e marca de segredo de justiça

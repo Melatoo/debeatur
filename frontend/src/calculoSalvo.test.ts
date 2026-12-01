@@ -61,6 +61,10 @@ describe('paraRascunho', () => {
       diaVencimento: '10',
       primeiroMes: '2024-04',
       ultimoMes: '2025-09',
+      proRata: false,
+      diaInicial: '',
+      diaFinal: '',
+      contagemDias: 'DIAS_DO_MES',
       inicioJuros: 'VENCIMENTO',
       citacao: '',
       pagamentos: [{ mes: '2024-06', valor: '200,00' }],
@@ -101,6 +105,17 @@ describe('paraRascunho', () => {
     const r = paraRascunho(comCredito, padrao)
     expect(r.pensao.pagoAMaiorComoCredito).toBe(true)
     expect(paraPedido(r).pensao?.excedentePagamento).toBe('CREDITO_NO_MES')
+  })
+
+  it('reabre o pro rata, e sem ele as parcelas são do mês cheio', () => {
+    expect(paraRascunho(salvo, padrao).pensao.proRata).toBe(false)
+    expect(paraPedido(paraRascunho(salvo, padrao)).pensao).not.toHaveProperty('proRata')
+
+    const proRata = { diaInicial: 15, diaFinal: 20, contagem: 'MES_COMERCIAL' as const }
+    const comProRata = { ...salvo, pensao: { ...salvo.pensao, proRata } } as CalculoRequest
+    const r = paraRascunho(comProRata, padrao)
+    expect(r.pensao).toMatchObject({ proRata: true, diaInicial: '15', diaFinal: '20', contagemDias: 'MES_COMERCIAL' })
+    expect(paraPedido(r).pensao?.proRata).toEqual(proRata)
   })
 
   it('reabre a base dos honorários escolhida, e o padrão não vai no pedido', () => {
@@ -350,6 +365,45 @@ describe('atualizarRascunho', () => {
   it('não recua a última parcela que já ia além da nova data-base', () => {
     const { rascunho, ultimaParcela } = atualizarRascunho(caso('2026-08-21', '2027-02'), hoje)
     expect(rascunho.pensao.ultimoMes).toBe('2027-02')
+    expect(ultimaParcela).toBeNull()
+  })
+
+  const comProRata = (r: Rascunho, diaFinal: string): Rascunho => ({
+    ...r,
+    pensao: { ...r.pensao, proRata: true, diaInicial: '15', diaFinal },
+  })
+
+  it('com o pro rata, leva o dia final ao fim do mês novo quando a pensão corria até o fim do antigo', () => {
+    // 11/2025 tem 30 dias; 10/2026 tem 31: o 30 antigo daria 30/31 do mês novo
+    const salvo = comProRata(caso('2025-11-30', '2025-11'), '30')
+    const { rascunho, ultimaParcela } = atualizarRascunho(salvo, new Date(2026, 10, 30))
+    expect(rascunho.pensao.ultimoMes).toBe('2026-10')
+    expect(rascunho.pensao.diaFinal).toBe('31')
+    expect(ultimaParcela).toEqual({ de: '2025-11', para: '2026-10', diaFinal: '30' })
+  })
+
+  it('no mês comercial, o dia 30 de um mês de 31 dias também fecha o mês, como no motor', () => {
+    const r = comProRata(caso('2025-10-31', '2025-10'), '30')
+    const salvo = { ...r, pensao: { ...r.pensao, contagemDias: 'MES_COMERCIAL' as const } }
+    const { rascunho, ultimaParcela } = atualizarRascunho(salvo, new Date(2026, 10, 30))
+    expect(rascunho.pensao.ultimoMes).toBe('2026-10')
+    expect(rascunho.pensao.diaFinal).toBe('31')
+    expect(ultimaParcela).toEqual({ de: '2025-10', para: '2026-10', diaFinal: '30' })
+  })
+
+  it('nos dias de cada mês, o dia 30 de um mês de 31 dias é a pensão que terminou nele', () => {
+    const salvo = comProRata(caso('2025-10-31', '2025-10'), '30')
+    const { rascunho, ultimaParcela } = atualizarRascunho(salvo, new Date(2026, 10, 30))
+    expect(rascunho.pensao.ultimoMes).toBe('2025-10')
+    expect(ultimaParcela).toBeNull()
+  })
+
+  it('com o pro rata, não estende a pensão que terminou no meio do mês da data-base antiga', () => {
+    const salvo = comProRata(caso('2026-08-31', '2026-08'), '20')
+    const { rascunho, ultimaParcela } = atualizarRascunho(salvo, hoje)
+    expect(rascunho.dataBase).toBe('2026-10-31')
+    expect(rascunho.pensao.ultimoMes).toBe('2026-08')
+    expect(rascunho.pensao.diaFinal).toBe('20')
     expect(ultimaParcela).toBeNull()
   })
 
