@@ -63,7 +63,9 @@ export function ListaCalculosSalvos({ aberta, aoFechar, ...acoes }: PropsLista) 
           Fechar
         </button>
       </header>
-      <ConteudoLista {...acoes} />
+      <div className="gestao-corpo">
+        <ConteudoLista {...acoes} />
+      </div>
     </section>
   )
 }
@@ -241,17 +243,20 @@ function ConteudoLista({ aoEscolher, aoRenomear, aoExcluir }: Omit<PropsLista, '
     <div ref={raiz} className="lista-salvos">
       {/* Já na abertura, para receber o foco; some só quando não há o que buscar. */}
       {!erroLista && lista?.length !== 0 && (
-        <div className="cartao-gestao busca-salvos">
-          <label htmlFor={ID_BUSCA}>Buscar</label>
-          <input
-            id={ID_BUSCA}
-            type="search"
-            data-foco-inicial
-            aria-describedby="dica-busca"
-            autoComplete="off"
-            value={busca}
-            onChange={(e) => setBusca(e.target.value)}
-          />
+        <div className="barra-busca-salvos">
+          <div className="busca-salvos-campo">
+            <label htmlFor={ID_BUSCA}>Buscar</label>
+            <input
+              id={ID_BUSCA}
+              type="search"
+              data-foco-inicial
+              aria-describedby="dica-busca"
+              autoComplete="off"
+              placeholder="Título, processo CNJ, regime…"
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+            />
+          </div>
           <p className="dica" id="dica-busca">
             Pelo título, pelo regime{comAutor && ', pelo e-mail de quem salvou'} ou pelo número do processo, com ou sem
             pontos e traço.

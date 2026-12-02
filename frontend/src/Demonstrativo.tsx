@@ -7,6 +7,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
+import { createPortal } from 'react-dom'
 import {
   ErroDaApi,
   O_ARQUIVO,
@@ -57,6 +58,8 @@ interface Props {
   aoSalvar?: () => void
   /** O servidor não acha mais o cálculo salvo (excluído em outra aba ou por outra pessoa). */
   aoSalvoSumir?: (id: string) => void
+  /** Contêiner da barra superior unificada do workspace; sem ele, o cabeçalho fica dentro do demonstrativo. */
+  alvoCabecalho?: HTMLElement | null
 }
 
 export type Situacao = 'atual' | 'atualizando' | 'desatualizado'
@@ -101,6 +104,7 @@ type Totais = Pick<SubtotalRito, 'totalCorrigido' | 'totalJuros' | 'debitoAtuali
 interface Coluna {
   /** Nulo nas colunas que não se escondem: a Parcela identifica a linha, e o Atualizado é o resultado dela. */
   id: ColunaOpcional | null
+  classe: string
   titulo: string
   celula: (l: LinhaDemonstrativo) => ReactNode
   celulaPapel?: (l: LinhaDemonstrativo) => ReactNode
@@ -139,7 +143,18 @@ function ValorKpi({ valor }: { valor: number }) {
   )
 }
 
-export function Demonstrativo({ pedido, resultado, processo, situacao, motivo, acao, idSalvo, aoSalvar, aoSalvoSumir }: Props) {
+export function Demonstrativo({
+  pedido,
+  resultado,
+  processo,
+  situacao,
+  motivo,
+  acao,
+  idSalvo,
+  aoSalvar,
+  aoSalvoSumir,
+  alvoCabecalho,
+}: Props) {
   const titulo = useRef<HTMLHeadingElement>(null)
   const faixa = useRef<HTMLParagraphElement>(null)
   const botoesAba = useRef<Partial<Record<AbaDemonstrativo, HTMLButtonElement | null>>>({})
@@ -254,9 +269,10 @@ export function Demonstrativo({ pedido, resultado, processo, situacao, motivo, a
   }
 
   const todas: Coluna[] = [
-    { id: null, titulo: 'Parcela', celula: nomeDaParcela, texto: nomeDaParcela },
+    { id: null, classe: 'col-parcela', titulo: 'Parcela', celula: nomeDaParcela, texto: nomeDaParcela },
     {
       id: 'vencimento',
+      classe: 'col-vencimento',
       titulo: 'Vencimento',
       celula: (l) => {
         const nota = notaDosJuros(l)
@@ -276,6 +292,7 @@ export function Demonstrativo({ pedido, resultado, processo, situacao, motivo, a
       ? [
           {
             id: 'salarioMinimo' as const,
+            classe: 'col-salario',
             titulo: 'Salário mínimo',
             celula: (l: LinhaDemonstrativo) => (l.pensao?.salarioMinimo != null ? decimal(l.pensao.salarioMinimo) : '—'),
             texto: (l: LinhaDemonstrativo) => (l.pensao?.salarioMinimo != null ? decimal(l.pensao.salarioMinimo) : ''),
@@ -284,6 +301,7 @@ export function Demonstrativo({ pedido, resultado, processo, situacao, motivo, a
       : []),
     {
       id: 'devido',
+      classe: 'col-devido',
       titulo: 'Devido',
       celula: (l) => decimal(l.pensao ? l.pensao.valorDevido : l.valorOriginal),
       texto: (l) => decimal(l.pensao ? l.pensao.valorDevido : l.valorOriginal),
@@ -292,6 +310,7 @@ export function Demonstrativo({ pedido, resultado, processo, situacao, motivo, a
       ? [
           {
             id: 'pago' as const,
+            classe: 'col-pago',
             titulo: 'Pago',
             celula: (l: LinhaDemonstrativo) => (l.pensao?.valorPago ? decimal(l.pensao.valorPago) : '—'),
             texto: (l: LinhaDemonstrativo) => (l.pensao?.valorPago ? decimal(l.pensao.valorPago) : ''),
@@ -300,6 +319,7 @@ export function Demonstrativo({ pedido, resultado, processo, situacao, motivo, a
       : []),
     {
       id: 'fator',
+      classe: 'col-fator',
       titulo: 'Fator',
       // Na tela, o fator abre a série mês a mês; impresso ou na prévia A4, é só o número.
       celula: (l) => (
@@ -313,6 +333,7 @@ export function Demonstrativo({ pedido, resultado, processo, situacao, motivo, a
     },
     {
       id: 'corrigido',
+      classe: 'col-corrigido',
       titulo: 'Saldo corrigido',
       celula: (l) => decimal(l.valorCorrigido),
       texto: (l) => decimal(l.valorCorrigido),
@@ -320,12 +341,14 @@ export function Demonstrativo({ pedido, resultado, processo, situacao, motivo, a
     },
     {
       id: 'percentualJuros',
+      classe: 'col-juros-pct',
       titulo: 'Juros (%)',
       celula: (l) => percentual(l.percentualJuros),
       texto: (l) => percentual(l.percentualJuros),
     },
     {
       id: 'juros',
+      classe: 'col-juros',
       titulo: 'Juros',
       celula: (l) => decimal(l.valorJuros),
       texto: (l) => decimal(l.valorJuros),
@@ -333,6 +356,7 @@ export function Demonstrativo({ pedido, resultado, processo, situacao, motivo, a
     },
     {
       id: null,
+      classe: 'col-atualizado',
       titulo: 'Atualizado',
       celula: (l) => decimal(l.subtotal),
       texto: (l) => decimal(l.subtotal),
@@ -446,7 +470,7 @@ export function Demonstrativo({ pedido, resultado, processo, situacao, motivo, a
             <thead>
               <tr>
                 {colunas.map((c) => (
-                  <th key={c.titulo} scope="col">
+                  <th key={c.titulo} scope="col" className={c.classe}>
                     {c.titulo}
                   </th>
                 ))}
@@ -509,7 +533,7 @@ export function Demonstrativo({ pedido, resultado, processo, situacao, motivo, a
             <thead>
               <tr>
                 {todas.map((c) => (
-                  <th key={c.titulo} scope="col">
+                  <th key={c.titulo} scope="col" className={c.classe}>
                     {c.titulo}
                   </th>
                 ))}
@@ -713,6 +737,161 @@ export function Demonstrativo({ pedido, resultado, processo, situacao, motivo, a
       : 3
     : 2 + (totalAbatido > 0 ? 1 : 0) + (comAcrescimos ? 1 : 0)
 
+  const renderResumo = (classeExtra: string) =>
+    ritos ? (
+      <div className={`resumo ${classeExtra}`}>
+        <div className="total-rito prisao">
+          <h3>Rito da prisão</h3>
+          <p className="valor">{moeda(totalPrisao)}</p>
+          <dl>
+            <dt>{contar(ritos.prisao.parcelas, 'parcela', 'parcelas')}, corrigidas</dt>
+            <dd>{moeda(ritos.prisao.totalCorrigido)}</dd>
+            <dt>Juros</dt>
+            <dd>{moeda(ritos.prisao.totalJuros)}</dd>
+            {abatidoPrisao > 0 && (
+              <>
+                <dt>Abatimentos que passaram da penhora</dt>
+                <dd>{moeda(-abatidoPrisao)}</dd>
+              </>
+            )}
+          </dl>
+        </div>
+        <div className="total-rito penhora">
+          <h3>Rito da penhora</h3>
+          <p className="valor">{moeda(ritos.totalPenhora)}</p>
+          <dl>
+            <dt>{contar(ritos.penhora.parcelas, 'parcela', 'parcelas')}, atualizadas</dt>
+            <dd>{moeda(ritos.penhora.debitoAtualizado)}</dd>
+            {abatidoPenhora > 0 && (
+              <>
+                <dt>Abatimentos</dt>
+                <dd>{moeda(-abatidoPenhora)}</dd>
+              </>
+            )}
+            <dt>Multa de 10%</dt>
+            <dd>{moeda(resultado.multaArt523)}</dd>
+            <dt>Honorários de 10%</dt>
+            <dd>{moeda(resultado.honorariosArt523)}</dd>
+          </dl>
+        </div>
+        <div className="total-rito geral">
+          <h3>Total da execução</h3>
+          <p className="valor">{moeda(resultado.total)}</p>
+          <dl>
+            <dt>Corrigido</dt>
+            <dd>{moeda(resultado.totalCorrigido)}</dd>
+            <dt>Juros</dt>
+            <dd>{moeda(resultado.totalJuros)}</dd>
+            {totalAbatido > 0 && (
+              <>
+                <dt>Abatimentos</dt>
+                <dd>{moeda(-totalAbatido)}</dd>
+              </>
+            )}
+            {comAcrescimos && (
+              <>
+                <dt>Multa de 10%</dt>
+                <dd>{moeda(resultado.multaArt523)}</dd>
+                <dt>Honorários de 10%</dt>
+                <dd>{moeda(resultado.honorariosArt523)}</dd>
+              </>
+            )}
+          </dl>
+        </div>
+      </div>
+    ) : (
+      <div className={`resumo um ${classeExtra}`}>
+        <div className="total-rito geral">
+          <h3>Total da execução</h3>
+          <p className="valor">{moeda(resultado.total)}</p>
+          <dl>
+            <dt>Débito atualizado</dt>
+            <dd>{moeda(resultado.debitoAtualizado)}</dd>
+            {totalAbatido > 0 && (
+              <>
+                <dt>Abatimentos</dt>
+                <dd>{moeda(-totalAbatido)}</dd>
+                <dt>Saldo</dt>
+                <dd>{moeda(resultado.debitoAtualizado - totalAbatido)}</dd>
+              </>
+            )}
+            {comAcrescimos && (
+              <>
+                <dt>Multa de 10%</dt>
+                <dd>{moeda(resultado.multaArt523)}</dd>
+                <dt>Honorários de 10%</dt>
+                <dd>{moeda(resultado.honorariosArt523)}</dd>
+              </>
+            )}
+          </dl>
+        </div>
+      </div>
+    )
+
+  const cabecalhoResultado = (
+    <div className="cabecalho-resultado">
+      <div className="cabecalho-titulo">
+        <p className="cabecalho-meta">
+          {numeroProcesso && (
+            <>
+              <span className="meta-processo">Processo {numeroProcesso}</span>
+              <span className="meta-separador" aria-hidden="true">
+                ·
+              </span>
+            </>
+          )}
+          <span className="selo-segredo">{SEGREDO_DE_JUSTICA}</span>
+        </p>
+        <h2 id="titulo-demonstrativo" ref={titulo} tabIndex={-1}>
+          Demonstrativo atualizado até {data(resultado.dataBase)}
+        </h2>
+      </div>
+      <div className="acoes-resultado">
+        <button type="button" className="secundario botao-acao" onClick={copiar} disabled={travado}>
+          <IconeCopiar />
+          <span>Copiar tabela</span>
+        </button>
+        <button
+          type="button"
+          className={gerando === 'xlsx' ? 'secundario botao-acao esperando' : 'secundario botao-acao'}
+          onClick={() => baixar('xlsx')}
+          disabled={gerando !== null || travado}
+        >
+          <IconePlanilha />
+          <span>{gerando === 'xlsx' ? TEXTOS_DO_ARQUIVO.xlsx.gerando : 'Baixar Excel'}</span>
+        </button>
+        <button type="button" className="secundario botao-acao" onClick={() => window.print()} disabled={travado}>
+          <IconeImprimir />
+          <span>Imprimir</span>
+        </button>
+        {aoSalvar && (
+          // Salvo e intacto, salvar de novo só faria uma cópia, com os índices de hoje no lugar dos dele.
+          <button
+            type="button"
+            className="secundario botao-acao"
+            onClick={aoSalvar}
+            disabled={travado || idSalvo !== undefined}
+          >
+            <IconeSalvar />
+            <span>{idSalvo ? 'Salvo' : 'Salvar'}</span>
+          </button>
+        )}
+        <button
+          type="button"
+          className={gerando === 'pdf' ? 'botao-acao esperando' : 'botao-acao'}
+          onClick={() => baixar('pdf')}
+          disabled={gerando !== null || travado}
+        >
+          <IconeDownload />
+          <span>{gerando === 'pdf' ? TEXTOS_DO_ARQUIVO.pdf.gerando : 'Baixar PDF'}</span>
+        </button>
+      </div>
+      <p className="status" role="status">
+        {avisoNaTela}
+      </p>
+    </div>
+  )
+
   return (
     <section
       className="demonstrativo"
@@ -737,67 +916,7 @@ export function Demonstrativo({ pedido, resultado, processo, situacao, motivo, a
         )}
       </p>
 
-      <div className="cabecalho-resultado">
-        <div className="cabecalho-titulo">
-          <h2 id="titulo-demonstrativo" ref={titulo} tabIndex={-1}>
-            Demonstrativo atualizado até {data(resultado.dataBase)}
-          </h2>
-          <p className="cabecalho-meta">
-            {numeroProcesso && (
-              <>
-                <span className="meta-processo">Processo {numeroProcesso}</span>
-                <span className="meta-separador" aria-hidden="true">
-                  ·
-                </span>
-              </>
-            )}
-            <span className="selo-segredo">{SEGREDO_DE_JUSTICA}</span>
-          </p>
-        </div>
-        <div className="acoes-resultado">
-          <button type="button" className="secundario botao-acao" onClick={copiar} disabled={travado}>
-            <IconeCopiar />
-            <span>Copiar tabela</span>
-          </button>
-          <button
-            type="button"
-            className={gerando === 'xlsx' ? 'secundario botao-acao esperando' : 'secundario botao-acao'}
-            onClick={() => baixar('xlsx')}
-            disabled={gerando !== null || travado}
-          >
-            <IconePlanilha />
-            <span>{gerando === 'xlsx' ? TEXTOS_DO_ARQUIVO.xlsx.gerando : 'Baixar Excel'}</span>
-          </button>
-          <button type="button" className="secundario botao-acao" onClick={() => window.print()} disabled={travado}>
-            <IconeImprimir />
-            <span>Imprimir</span>
-          </button>
-          {aoSalvar && (
-            // Salvo e intacto, salvar de novo só faria uma cópia, com os índices de hoje no lugar dos dele.
-            <button
-              type="button"
-              className="secundario botao-acao"
-              onClick={aoSalvar}
-              disabled={travado || idSalvo !== undefined}
-            >
-              <IconeSalvar />
-              <span>{idSalvo ? 'Salvo' : 'Salvar'}</span>
-            </button>
-          )}
-          <button
-            type="button"
-            className={gerando === 'pdf' ? 'botao-acao esperando' : 'botao-acao'}
-            onClick={() => baixar('pdf')}
-            disabled={gerando !== null || travado}
-          >
-            <IconeDownload />
-            <span>{gerando === 'pdf' ? TEXTOS_DO_ARQUIVO.pdf.gerando : 'Baixar PDF'}</span>
-          </button>
-        </div>
-        <p className="status" role="status">
-          {avisoNaTela}
-        </p>
-      </div>
+      {alvoCabecalho ? createPortal(cabecalhoResultado, alvoCabecalho) : cabecalhoResultado}
 
       {/*
         Na impressão (ordem canônica A4), o cabeçalho do processo com a marca de segredo de justiça
@@ -924,7 +1043,7 @@ export function Demonstrativo({ pedido, resultado, processo, situacao, motivo, a
           onClick={() => setAba('memoria')}
           onKeyDown={(e) => navegarAbas(e, 'memoria')}
         >
-          Memória <span className="aba-contagem">({linhas.length})</span>
+          Memória <span className="aba-contagem">{linhas.length}</span>
         </button>
         <button
           ref={(el) => {
@@ -1017,6 +1136,8 @@ export function Demonstrativo({ pedido, resultado, processo, situacao, motivo, a
           <dl className="parametros">{itensParametros}</dl>
         </section>
 
+        {renderResumo('so-tela resumo-criterios')}
+
         {renderProcedencia('so-tela')}
       </div>
 
@@ -1059,95 +1180,8 @@ export function Demonstrativo({ pedido, resultado, processo, situacao, motivo, a
           </p>
         )}
 
-        {ritos ? (
-          <div className="resumo">
-            <div className="total-rito prisao">
-              <h3>Rito da prisão</h3>
-              <p className="valor">{moeda(totalPrisao)}</p>
-              <dl>
-                <dt>{contar(ritos.prisao.parcelas, 'parcela', 'parcelas')}, corrigidas</dt>
-                <dd>{moeda(ritos.prisao.totalCorrigido)}</dd>
-                <dt>Juros</dt>
-                <dd>{moeda(ritos.prisao.totalJuros)}</dd>
-                {abatidoPrisao > 0 && (
-                  <>
-                    <dt>Abatimentos que passaram da penhora</dt>
-                    <dd>{moeda(-abatidoPrisao)}</dd>
-                  </>
-                )}
-              </dl>
-            </div>
-            <div className="total-rito penhora">
-              <h3>Rito da penhora</h3>
-              <p className="valor">{moeda(ritos.totalPenhora)}</p>
-              <dl>
-                <dt>{contar(ritos.penhora.parcelas, 'parcela', 'parcelas')}, atualizadas</dt>
-                <dd>{moeda(ritos.penhora.debitoAtualizado)}</dd>
-                {abatidoPenhora > 0 && (
-                  <>
-                    <dt>Abatimentos</dt>
-                    <dd>{moeda(-abatidoPenhora)}</dd>
-                  </>
-                )}
-                <dt>Multa de 10%</dt>
-                <dd>{moeda(resultado.multaArt523)}</dd>
-                <dt>Honorários de 10%</dt>
-                <dd>{moeda(resultado.honorariosArt523)}</dd>
-              </dl>
-            </div>
-            <div className="total-rito geral">
-              <h3>Total da execução</h3>
-              <p className="valor">{moeda(resultado.total)}</p>
-              <dl>
-                <dt>Corrigido</dt>
-                <dd>{moeda(resultado.totalCorrigido)}</dd>
-                <dt>Juros</dt>
-                <dd>{moeda(resultado.totalJuros)}</dd>
-                {totalAbatido > 0 && (
-                  <>
-                    <dt>Abatimentos</dt>
-                    <dd>{moeda(-totalAbatido)}</dd>
-                  </>
-                )}
-                {comAcrescimos && (
-                  <>
-                    <dt>Multa de 10%</dt>
-                    <dd>{moeda(resultado.multaArt523)}</dd>
-                    <dt>Honorários de 10%</dt>
-                    <dd>{moeda(resultado.honorariosArt523)}</dd>
-                  </>
-                )}
-              </dl>
-            </div>
-          </div>
-        ) : (
-          <div className="resumo um">
-            <div className="total-rito geral">
-              <h3>Total da execução</h3>
-              <p className="valor">{moeda(resultado.total)}</p>
-              <dl>
-                <dt>Débito atualizado</dt>
-                <dd>{moeda(resultado.debitoAtualizado)}</dd>
-                {totalAbatido > 0 && (
-                  <>
-                    <dt>Abatimentos</dt>
-                    <dd>{moeda(-totalAbatido)}</dd>
-                    <dt>Saldo</dt>
-                    <dd>{moeda(resultado.debitoAtualizado - totalAbatido)}</dd>
-                  </>
-                )}
-                {comAcrescimos && (
-                  <>
-                    <dt>Multa de 10%</dt>
-                    <dd>{moeda(resultado.multaArt523)}</dd>
-                    <dt>Honorários de 10%</dt>
-                    <dd>{moeda(resultado.honorariosArt523)}</dd>
-                  </>
-                )}
-              </dl>
-            </div>
-          </div>
-        )}
+        {/* Na tela, a faixa de KPIs já resume os totais; a composição detalhada fica em Critérios e na impressão A4. */}
+        {renderResumo('so-impressao')}
 
         <div className="cabecalho-memoria">
           <h3 className="titulo-memoria">Memória de cálculo</h3>

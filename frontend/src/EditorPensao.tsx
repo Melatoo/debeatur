@@ -42,8 +42,8 @@ export function EditorPensao({ pensao, onPensao }: Props) {
 
   return (
     <div className="editor-pensao">
-      <div className="campos quatro">
-        <label className="duplo">
+      <div className={pensao.base === 'SALARIO_MINIMO' ? 'campos base-percentual' : 'campos dois'}>
+        <label className={pensao.base === 'SALARIO_MINIMO' ? undefined : 'largo'}>
           Valor fixado no título
           <select value={pensao.base} onChange={(e) => alterar({ base: e.target.value as TipoBase })}>
             {(Object.keys(BASES) as TipoBase[]).map((b) => (
@@ -233,24 +233,7 @@ export function EditorPensao({ pensao, onPensao }: Props) {
         mudança, e cada mudança vale do mês informado até a próxima.
       </p>
 
-      <div className="campos quatro">
-        {/* Campo de texto, como os outros números do formulário; a faixa de 1 a 31 vem do erroProprio, e não de min e max. */}
-        <Campo
-          rotulo="Dia do vencimento"
-          seVazio="Informe o dia do vencimento (ex.: 10)."
-          erroProprio={erroDoDiaVencimento(pensao.diaVencimento)}
-        >
-          <input
-            type="text"
-            inputMode="numeric"
-            autoComplete="off"
-            maxLength={2}
-            required
-            aria-describedby="dica-vencimento"
-            value={pensao.diaVencimento}
-            onChange={(e) => alterar({ diaVencimento: e.target.value })}
-          />
-        </Campo>
+      <div className="campos dois">
         <Campo rotulo="Primeira parcela">
           <input
             type="month"
@@ -269,6 +252,34 @@ export function EditorPensao({ pensao, onPensao }: Props) {
           />
         </Campo>
       </div>
+
+      <div className="campos vencimento-juros">
+        {/* Campo de texto, como os outros números do formulário; a faixa de 1 a 31 vem do erroProprio, e não de min e max. */}
+        <Campo
+          rotulo="Dia do vencimento"
+          seVazio="Informe o dia do vencimento (ex.: 10)."
+          erroProprio={erroDoDiaVencimento(pensao.diaVencimento)}
+        >
+          <input
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            maxLength={2}
+            required
+            aria-describedby="dica-vencimento"
+            value={pensao.diaVencimento}
+            onChange={(e) => alterar({ diaVencimento: e.target.value })}
+          />
+        </Campo>
+        <label>
+          Juros desde
+          <select value={pensao.inicioJuros} onChange={(e) => alterar({ inicioJuros: e.target.value as InicioJuros })}>
+            <option value="VENCIMENTO">o vencimento de cada parcela</option>
+            <option value="CITACAO">a citação</option>
+          </select>
+        </label>
+      </div>
+      {/* A dica fala do dia do vencimento, então vem logo abaixo dele, antes da data da citação. */}
       <Dica
         id="dica-vencimento"
         curta={
@@ -279,31 +290,23 @@ export function EditorPensao({ pensao, onPensao }: Props) {
       >
         Em mês sem o dia escolhido (31 em fevereiro, por exemplo), a parcela vence no último dia.
       </Dica>
-
-      <label className="checkbox">
-        <input type="checkbox" checked={pensao.decimoTerceiro} onChange={(e) => alterar({ decimoTerceiro: e.target.checked })} />
-        Incluir o 13º salário (a parcela de dezembro vale o dobro)
-      </label>
-
-      <div className="campos quatro">
-        <label className="duplo">
-          Juros desde
-          <select value={pensao.inicioJuros} onChange={(e) => alterar({ inicioJuros: e.target.value as InicioJuros })}>
-            <option value="VENCIMENTO">o vencimento de cada parcela</option>
-            <option value="CITACAO">a citação</option>
-          </select>
-        </label>
-        {pensao.inicioJuros === 'CITACAO' && (
-          <Campo rotulo="Data da citação">
+      {pensao.inicioJuros === 'CITACAO' && (
+        <div className="campos">
+          <Campo rotulo="Data da citação" className="largo">
             <input type="date" required value={pensao.citacao} onChange={(e) => alterar({ citacao: e.target.value })} />
           </Campo>
-        )}
-      </div>
+        </div>
+      )}
       {pensao.inicioJuros === 'CITACAO' && (
         <p className="dica">
           As parcelas vencidas antes da citação contam juros a partir dela; as seguintes, do próprio vencimento.
         </p>
       )}
+
+      <label className="checkbox">
+        <input type="checkbox" checked={pensao.decimoTerceiro} onChange={(e) => alterar({ decimoTerceiro: e.target.checked })} />
+        Incluir o 13º salário (a parcela de dezembro vale o dobro)
+      </label>
 
       <h3>Pagamentos parciais</h3>
       {pensao.pagamentos.length === 0 && <p className="dica">Nenhum pagamento informado.</p>}
