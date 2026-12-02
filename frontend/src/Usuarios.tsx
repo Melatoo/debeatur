@@ -47,7 +47,9 @@ export function JanelaUsuarios({ aberta, aoFechar }: Props) {
           Fechar
         </button>
       </header>
-      <ConteudoUsuarios />
+      <div className="gestao-corpo">
+        <ConteudoUsuarios />
+      </div>
     </section>
   )
 }

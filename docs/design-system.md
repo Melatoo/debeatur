@@ -33,22 +33,27 @@ confundido com outro.
 
 ## O demonstrativo
 
-Na tela, o demonstrativo abre com o cabeçalho (`Demonstrativo atualizado até dd/mm/aaaa`, processo e
-marca de segredo de justiça) e a barra de ações (`Copiar tabela`, `Baixar Excel`, `Imprimir`,
-`Salvar`/`Salvo`, `Baixar PDF`). Logo abaixo vem a **faixa de KPIs contínua**, dividida por fios
-verticais: o `Total da execução` em destaque editorial (`Newsreader`), seguido, com ritos separados,
-do `Rito da prisão`, do `Rito da penhora` e de `Art. 523 (10% + 10%)` (quando aplicável); sem
-separação de ritos, de `Débito atualizado`, `Abatimentos` e `Art. 523 (10% + 10%)` (quando
-aplicáveis), sempre com o símbolo `R$` suavizado para o olho ir direto aos algarismos.
+Na tela, o workspace abre com uma **barra superior unificada** sobre `--superficie` com o cabeçalho
+(`Demonstrativo atualizado até dd/mm/aaaa`, processo e marca de segredo de justiça) à esquerda e a
+barra de ações (`Copiar tabela`, `Baixar Excel`, `Imprimir`, `Salvar`/`Salvo`, `Baixar PDF`) à
+direita. Abaixo dela, o split-view separa o formulário à esquerda (sobre `--fundo`, com fio vertical
+à direita) do painel branco contínuo do demonstrativo à direita (`--superficie`). Logo no topo desse
+painel vem a **faixa de KPIs contínua**, dividida por fios verticais: o `Total da execução` em
+destaque editorial (`Newsreader`), seguido, com ritos separados, do `Rito da prisão`, do `Rito da
+penhora` e de `Art. 523 (10% + 10%)` (quando aplicável); sem separação de ritos, de `Débito
+atualizado`, `Abatimentos` e `Art. 523 (10% + 10%)` (quando aplicáveis), sempre com o símbolo `R$`
+suavizado para o olho ir direto aos algarismos.
 
 O conteúdo detalhado se organiza em **abas sublinhadas acessíveis** (`role="tablist"`, navegação por
 setas):
 
-1. **Memória** (padrão ativo): resumo por rito (`TotalRito`), memória de cálculo (`TabelaMemoria`)
-   sem grade vertical, controle `Colunas (...)` e `Procedencia`.
+1. **Memória** (padrão ativo): abre diretamente na memória de cálculo (`TabelaMemoria`) sem grade
+   vertical — já que a faixa de KPIs acima resume os totais por rito —, com o controle
+   `Colunas (...)`, o total final e `Procedencia`.
 2. **Linha do tempo**: gráfico de barras mensais (`LinhaDoTempo`) com a legenda dos ritos e o marco
    do ajuizamento.
-3. **Critérios (art. 524)**: `Parametros`, `CabecalhoProcesso` completo e `Procedencia`.
+3. **Critérios (art. 524)**: `CabecalhoProcesso` completo, `Parametros`, a composição detalhada por
+   rito (`TotalRito`) e `Procedencia`.
 4. **Prévia A4**: folha branca formal sobre `--poco`, simulando o documento pronto para os autos
    (independentemente de a tela estar no tema escuro).
 
@@ -215,7 +220,8 @@ Duas famílias locais (instaladas via Fontsource, sem CDN externa):
 Regras gerais:
 
 - Pesos: 400 no texto, 500–600 em títulos editoriais (`Newsreader`), rótulos de botão, cabeçalhos de
-  tabela e erros, 700 em subtítulos de seção e totais.
+  tabela e erros, 700 em subtítulos de seção e totais. Na faixa de KPIs, os valores ficam em 600; o
+  `Total da execução` se destaca pelo tamanho e pela `Newsreader`, não pelo peso.
 - Nada abaixo de 12px (`nota`) na tela; no papel, nada abaixo de 9pt.
 - Base de 16px com entrelinha 1,5. Dicas e textos explicativos param em `--largura-leitura` (`72ch`).
 
@@ -242,8 +248,10 @@ Regras gerais:
   cabeçalho da tabela continua lá para o leitor de tela.
 - Grades de campos respondem à largura da própria coluna (container queries `formulario` e
   `resultado`), não à da tela.
-- A memória de cálculo nunca encolhe abaixo de `--largura-coluna-tabela` (`6.5rem`) por coluna: ela
-  rola de lado dentro de `.rolagem`, nunca a página. A `.rolagem` é posicionada, para os `.sr-only`
+- A memória de cálculo nunca encolhe abaixo de `--largura-coluna-tabela` (`4.85rem`) vezes o número
+  de colunas visíveis. Esse mínimo se reparte por pesos fixos (`col-*`): a parcela e os valores
+  curtos ficam com menos, o vencimento e a taxa de juros com mais. Abaixo dele, a memória rola de lado
+  dentro de `.rolagem`, nunca a página. A `.rolagem` é posicionada, para os `.sr-only`
   das células (absolutos) ficarem dentro do recorte.
 - Tudo o que fica fixo na rolagem (a faixa de situação, o pé do formulário) reserva o próprio espaço
   com `scroll-padding`, para nunca cobrir o campo que recebeu o foco (WCAG 2.4.11).
@@ -253,9 +261,10 @@ Regras gerais:
 As telas de entrada (`Entrar`) e ativação de convite (`Criar a senha`) usam layout dividido em duas
 colunas em telas largas:
 
-- **Painel esquerdo (`--marca-painel`):** verde-floresta escuro (`#132521`), com o monograma `D`, o
-  nome `Debeatur` em `Newsreader` e uma frase curta e objetiva sobre o cálculo de cumprimento de
-  sentença de alimentos.
+- **Painel esquerdo (`--marca-painel`):** verde-floresta escuro (`#132521`), com o monograma `D`
+  invertido (fundo `--marca-painel-texto` `#f2efea` e letra `--marca-painel` `#132521`), o nome
+  `Debeatur` em `Newsreader` e uma frase curta e objetiva sobre o cálculo de cumprimento de sentença
+  de alimentos.
 - **Painel direito (`--fundo`):** o formulário limpo em cartão sobre `--superficie`, com foco
   automático e mensagens de erro claras.
 
@@ -271,7 +280,8 @@ contraste de superfície, fio e espaço:
 - `--fio-divisao` (`1px solid var(--borda)`) separa linhas e blocos.
 - `--fio-subtotal` (`1px solid var(--texto)`) fica acima do subtotal.
 - `--fio-total` (`3px double var(--texto)`) fica acima do total de cada tabela.
-- `--fio-resultado` (`2px solid var(--texto)`) abre o demonstrativo e o total da execução.
+- `--fio-resultado` (`2px solid var(--texto)`) abre o demonstrativo impresso e o total da execução.
+  A prévia A4 repete o fio com `--papel-texto`, fixo, porque ignora o tema da tela.
 - `--fio-vazio` (`1px dashed var(--borda-forte)`) indica ausência: o resultado ainda vazio, a parcela
   já paga no gráfico.
 
@@ -320,15 +330,17 @@ não pode parecer mais lenta que o cálculo.
 ## Marca e iconografia
 
 - **Monograma `D`:** quadrado arredondado (`--raio-cartao`) em verde-floresta (`#13443b`) com a
-  letra `D` serifada em papel quente (`#f7f6f2`), usado no `favicon.svg`, na barra lateral e nas
-  telas de entrada.
+  letra `D` serifada em papel quente (`#f7f6f2`), usado no `favicon.svg` e na barra lateral. Nas
+  telas de entrada, sobre o painel `--marca-painel`, ele sai invertido: fundo `--marca-painel-texto`
+  e letra `--marca-painel`.
 - **Ícones funcionais:** ícones SVG lineares, finos (`stroke-width` 1,5 a 1,75) e monocromáticos
   (`currentColor`) são permitidos apenas quando apoiam uma ação clara ou item de navegação (sidebar,
   alternador de tema, recolher/expandir, copiar, exportar, salvar). Nunca entram como decoração,
   sempre levam `aria-hidden="true"` quando acompanhados de texto e nunca substituem o rótulo
   acessível.
-- **Marcadores de rito:** amostra quadrada de 12px com `--raio-amostra` na cor do rito e padrão
-  hachurado nas parcelas pagas.
+- **Marcadores de rito:** amostra quadrada de 12px (`--espaco-3`, ou 8px / `--espaco-2` nos rótulos
+  compactos da faixa de KPIs) com `--raio-amostra` na cor do rito e padrão hachurado nas parcelas
+  pagas.
 
 ## Impressão e PDF
 

@@ -241,6 +241,13 @@ function App() {
   const validacao = useMemo(() => ({ tentativas, rodada, focar, aoFocar }), [tentativas, rodada, focar, aoFocar])
   const pe = useRef<HTMLDivElement>(null)
   useAlturaFixa(pe, '--altura-pe', formulario)
+  const topbar = useRef<HTMLElement>(null)
+  const [slotTopbar, setSlotTopbar] = useState<HTMLElement | null>(null)
+  const definirTopbar = useCallback((el: HTMLElement | null) => {
+    topbar.current = el
+    setSlotTopbar(el)
+  }, [])
+  useAlturaFixa(topbar, '--altura-topbar')
   /** O cálculo que está no servidor; um mais novo cancela o anterior, que chegaria fora de ordem. */
   const emCurso = useRef<AbortController | null>(null)
   const espera = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -1366,6 +1373,26 @@ function App() {
             </Validacao>
           </div>
 
+          <header
+            ref={definirTopbar}
+            className={calculo ? 'topbar-workspace' : 'topbar-workspace topbar-vazio'}
+          >
+            {!calculo && (
+              <div className="cabecalho-resultado cabecalho-vazio">
+                <div className="cabecalho-titulo">
+                  <p className="cabecalho-meta">
+                    <span>{comPensao ? 'Alimentos · Art. 524 do CPC' : 'Cumprimento de sentença · Art. 524 do CPC'}</span>
+                    <span className="meta-separador" aria-hidden="true">
+                      ·
+                    </span>
+                    <span className="selo-segredo">Segredo de justiça (art. 189, II, do CPC)</span>
+                  </p>
+                  <p className="topbar-titulo-vazio">Novo cálculo</p>
+                </div>
+              </div>
+            )}
+          </header>
+
           <div className="resultado">
             {/*
               Com demonstrativo desatualizado, o erro vai na faixa dele, que acompanha a rolagem. Se o
@@ -1392,9 +1419,14 @@ function App() {
             )}
 
             {!calculo && (
-              <p className="resultado-vazio">
-                O demonstrativo aparece aqui depois do primeiro cálculo e acompanha cada alteração no formulário.
-              </p>
+              <div className="resultado-vazio">
+                <div className="resultado-vazio-cartao">
+                  <p className="resultado-vazio-titulo">Demonstrativo de cálculo</p>
+                  <p className="resultado-vazio-texto">
+                    O demonstrativo aparece aqui depois do primeiro cálculo e acompanha cada alteração no formulário.
+                  </p>
+                </div>
+              </div>
             )}
 
             {calculo && (
@@ -1417,6 +1449,7 @@ function App() {
                 idSalvo={idSalvo}
                 aoSalvar={() => setSalvarAberta(true)}
                 aoSalvoSumir={excluiuSalvo}
+                alvoCabecalho={slotTopbar}
               />
             )}
           </div>
