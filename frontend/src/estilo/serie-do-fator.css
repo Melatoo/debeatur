@@ -1,0 +1,51 @@
+/* ---------- Série do fator e avisos de índice ---------- */
+
+/* O fator abre a série mês a mês; o sublinhado pontilhado diz que dá para clicar sem pesar na tabela. */
+button.ver-fator {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--destaque);
+  font: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+button.ver-fator:hover {
+  background: transparent;
+  text-decoration-style: solid;
+}
+
+.fator-mes-a-mes .dica {
+  margin-top: 0;
+}
+
+.fator-mes-a-mes .rolagem {
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+/* O índice é texto: fica à esquerda, como a primeira coluna. */
+.fator-mes-a-mes td:nth-child(2) {
+  text-align: left;
+}
+
+.fontes {
+  margin: var(--espaco-4) 0 0;
+  padding: var(--espaco-3) 0 0 var(--espaco-5);
+  border-top: var(--fio-divisao);
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+  max-width: var(--largura-leitura);
+}
+
+/* Índice que só não saiu ainda: pede atenção, mas não é falha do cálculo. */
+.erro.pendente {
+  color: var(--aviso);
+  font-weight: 400;
+}
+
+.erro .secundario {
+  margin-left: var(--espaco-1);
+}
+

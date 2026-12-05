@@ -1,0 +1,51 @@
+/* ---------- Janelas modais (Salvar cálculo, Fator mês a mês, Entrar de novo) ---------- */
+
+.janela {
+  width: min(960px, calc(100% - var(--espaco-6)));
+  max-height: calc(100dvh - var(--espaco-7));
+  padding: var(--espaco-5);
+  border: 1px solid var(--borda-forte);
+  border-radius: var(--raio-cartao);
+  background: var(--superficie);
+  color: var(--texto);
+}
+
+.janela::backdrop {
+  background: var(--veu);
+}
+
+.janela:has(.formulario-salvar) {
+  width: min(560px, calc(100% - var(--espaco-6)));
+}
+
+.janela:has(.formulario-entrar) {
+  width: min(440px, calc(100% - var(--espaco-6)));
+}
+
+.cabecalho-janela {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-4);
+}
+
+.cabecalho-janela h2 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.janela .erro {
+  margin: var(--espaco-3) 0;
+}
+
+.janela .formulario-salvar {
+  margin: var(--espaco-4) 0 0;
+}
+
+.formulario-salvar .botoes {
+  display: flex;
+  gap: var(--espaco-2);
+}
+

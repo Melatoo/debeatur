@@ -1,0 +1,1006 @@
+/* ---------- Demonstrativo ---------- */
+
+.demonstrativo {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+  scroll-margin-top: var(--espaco-4);
+}
+
+/*
+ * Situação do demonstrativo frente ao formulário. A faixa acompanha a rolagem, para quem está lá
+ * embaixo na memória de cálculo ver que os números mudaram ou ficaram para trás. Vazia, a região
+ * continua no DOM, para o leitor de tela anunciar quando ela mudar.
+ */
+.situacao {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0;
+  padding: var(--espaco-3) var(--espaco-5);
+  border-radius: 0;
+  font-size: 0.875rem;
+  background: var(--superficie);
+  border: 0;
+  border-bottom: 1px solid var(--borda-forte);
+  color: var(--texto-suave);
+}
+
+.situacao button {
+  margin-left: var(--espaco-1);
+  padding: var(--espaco-1) var(--espaco-3);
+  font-size: 0.875rem;
+}
+
+.situacao:empty {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.demonstrativo[data-situacao='desatualizado'] .situacao {
+  border-color: var(--aviso);
+  color: var(--texto);
+  background: var(--aviso-fundo);
+}
+
+/* Os números ficam à vista para comparar, mas apagados, para ninguém copiá-los como se valessem. */
+.demonstrativo > :not(.situacao, .cabecalho-resultado) {
+  transition: opacity 0.1s ease-out;
+}
+
+/* Só o apagar espera 0,15s, para os números não piscarem a cada tecla. */
+.demonstrativo[data-situacao='atualizando'] > :not(.situacao, .cabecalho-resultado) {
+  opacity: 0.6;
+  transition: opacity 0.2s ease-out 0.15s;
+}
+
+.demonstrativo[data-situacao='desatualizado'] > :not(.situacao, .cabecalho-resultado) {
+  opacity: 0.4;
+  transition: opacity 0.2s ease-out 0.15s;
+}
+
+.cabecalho-resultado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2) var(--espaco-4);
+}
+
+.cabecalho-titulo {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.cabecalho-resultado h2 {
+  font-family: var(--fonte-titulo);
+  font-size: 1.35rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  margin: 0;
+  scroll-margin-top: var(--espaco-4);
+}
+
+.cabecalho-resultado h2:focus {
+  outline: none;
+}
+
+.cabecalho-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-1) var(--espaco-2);
+  margin: 0 0 2px;
+  font-size: 0.78rem;
+  color: var(--texto-terciario);
+}
+
+.meta-processo {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  color: var(--texto-suave);
+}
+
+.meta-separador {
+  color: var(--texto-terciario);
+}
+
+.selo-segredo {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px var(--espaco-2);
+  border-radius: var(--raio-amostra);
+  background: var(--destaque-fundo);
+  color: var(--destaque);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* Os botões de ação quebram de linha no celular em vez de rolar a página de lado. */
+.acoes-resultado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.botao-acao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-1);
+  min-height: var(--espaco-6);
+  padding: var(--espaco-1) var(--espaco-3);
+  font-size: 0.8125rem;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.botao-acao svg {
+  flex: none;
+}
+
+.status {
+  flex-basis: 100%;
+  margin: var(--espaco-2) 0 0;
+  min-height: 0;
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+/*
+ * Vazia, a região sai do fluxo, mas não da árvore de acessibilidade: com display: none, o texto
+ * entraria junto com a região, e o leitor de tela não anunciaria o aviso.
+ */
+.status:empty,
+.status-salvos:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Cabeçalho completo do processo na ordem canônica da impressão A4; na tela fica na aba Critérios. */
+.cabecalho-processo-impressao {
+  display: none;
+}
+
+/* Faixa contínua de KPIs dividida por fios verticais, colada sob a topbar sem caixa flutuante. */
+.faixa-kpis {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) repeat(3, minmax(0, 1fr));
+  margin: 0;
+  background: var(--fundo);
+  border: 0;
+  border-bottom: var(--fio-divisao);
+  border-radius: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.faixa-kpis[data-colunas='3'] {
+  grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr));
+}
+
+.faixa-kpis[data-colunas='2'] {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--espaco-3) var(--espaco-4);
+  min-width: 0;
+}
+
+.kpi-principal {
+  background: var(--superficie);
+}
+
+.kpi + .kpi {
+  border-left: var(--fio-divisao);
+}
+
+.kpi-rotulo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+.kpi-rotulo .amostra {
+  width: var(--espaco-2);
+  height: var(--espaco-2);
+  margin-right: 0;
+  flex: none;
+}
+
+.kpi-destaque {
+  font-family: var(--fonte-titulo);
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--texto);
+}
+
+.kpi-numero-bloco {
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--texto);
+}
+
+.kpi-valor {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--espaco-1);
+  white-space: nowrap;
+}
+
+.kpi-moeda {
+  font-family: var(--fonte-corpo);
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--texto-terciario);
+}
+
+.kpi-detalhe {
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--texto-terciario);
+}
+
+/* Abas sublinhadas acessíveis */
+.barra-abas {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: var(--espaco-5);
+  margin: 0;
+  padding: 0 var(--espaco-5);
+  background: var(--superficie);
+  border-bottom: var(--fio-divisao);
+  scrollbar-width: thin;
+}
+
+.aba {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  flex: none;
+  padding: var(--espaco-3) 0;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.aba:hover {
+  background: transparent;
+  border-color: transparent;
+  border-bottom-color: var(--borda-forte);
+  color: var(--texto);
+}
+
+.aba[aria-selected='true'] {
+  color: var(--texto);
+  border-bottom-color: var(--destaque);
+  font-weight: 600;
+}
+
+.aba[aria-selected='true']:hover {
+  background: transparent;
+  border-bottom-color: var(--destaque);
+  color: var(--texto);
+}
+
+.aba:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: -2px;
+  border-radius: var(--raio-amostra);
+}
+
+.aba-contagem {
+  padding: 1px var(--espaco-2);
+  border-radius: var(--raio-amostra);
+  background: var(--poco);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--texto-suave);
+  font-variant-numeric: tabular-nums;
+}
+
+.aba[aria-selected='true'] .aba-contagem {
+  background: var(--destaque-fundo);
+  color: var(--destaque);
+}
+
+.painel-aba {
+  padding: var(--espaco-4) var(--espaco-4) var(--espaco-6);
+}
+
+.painel-aba[hidden] {
+  display: none;
+}
+
+.resumo-criterios {
+  margin-top: var(--espaco-4);
+}
+
+/* Identificação do processo e critérios (art. 524) */
+.cabecalho-processo {
+  background: var(--superficie);
+  border: var(--fio-divisao);
+  border-radius: var(--raio-cartao);
+  padding: var(--espaco-4) var(--espaco-5);
+  margin-bottom: var(--espaco-4);
+}
+
+.cabecalho-processo-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espaco-2) var(--espaco-4);
+  margin-bottom: var(--espaco-3);
+  padding-bottom: var(--espaco-3);
+  border-bottom: var(--fio-divisao);
+}
+
+.cabecalho-processo-topo h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.cabecalho-processo .dica {
+  margin: 0;
+}
+
+.grade-processo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-3) var(--espaco-5);
+  margin: 0;
+}
+
+.grade-processo div {
+  min-width: 0;
+}
+
+.grade-processo dt {
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+.grade-processo dd {
+  margin: 2px 0 0;
+  color: var(--texto);
+  font-variant-numeric: tabular-nums;
+}
+
+.bloco-parametros {
+  background: var(--superficie);
+  border: var(--fio-divisao);
+  border-radius: var(--raio-cartao);
+  padding: var(--espaco-4) var(--espaco-5);
+}
+
+.bloco-parametros > h3 {
+  margin: 0 0 var(--espaco-3);
+  font-size: 1rem;
+}
+
+.parametros {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-3) var(--espaco-6);
+  margin: 0;
+  padding-top: var(--espaco-3);
+  border-top: var(--fio-divisao);
+}
+
+.parametros div {
+  min-width: 0;
+  padding-bottom: var(--espaco-3);
+  border-bottom: var(--fio-divisao);
+}
+
+.parametros .largo {
+  grid-column: 1 / -1;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.parametros dt {
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+.parametros dd {
+  margin: 2px 0 0;
+}
+
+.regras {
+  margin: var(--espaco-1) 0 0;
+  padding-left: var(--espaco-5);
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+/* Procedência das séries e regra de arredondamento */
+.procedencia {
+  margin-top: var(--espaco-5);
+  padding-top: var(--espaco-4);
+  border-top: var(--fio-divisao);
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}
+
+.procedencia h3 {
+  margin: 0 0 var(--espaco-2);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--texto);
+}
+
+.lista-procedencia {
+  margin: 0 0 var(--espaco-2);
+  padding-left: var(--espaco-5);
+}
+
+.lista-procedencia li + li {
+  margin-top: var(--espaco-1);
+}
+
+.nota-procedencia {
+  margin: 0;
+  max-width: var(--largura-leitura);
+}
+
+/* Linha do tempo */
+.cartao-grafico {
+  background: var(--superficie);
+  border: var(--fio-divisao);
+  border-radius: var(--raio-cartao);
+  padding: var(--espaco-5);
+}
+
+.cartao-grafico-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espaco-1) var(--espaco-4);
+  margin-bottom: var(--espaco-2);
+}
+
+.cartao-grafico-topo h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.cartao-grafico-topo .dica {
+  margin: 0;
+}
+
+.linha-do-tempo {
+  margin: var(--espaco-3) 0 0;
+}
+
+.linha-do-tempo-vazia {
+  margin: 0;
+  padding: var(--espaco-6) var(--espaco-4);
+  border: var(--fio-vazio);
+  border-radius: var(--raio-cartao);
+  background: var(--superficie);
+  color: var(--texto-suave);
+  text-align: center;
+}
+
+.grafico {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: var(--g);
+  height: 210px;
+  padding-top: var(--espaco-6);
+  border-bottom: 1px solid var(--borda-forte);
+}
+
+.coluna {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+  min-width: 0;
+}
+
+.barra,
+.pago {
+  display: block;
+  border-radius: var(--raio-amostra) var(--raio-amostra) 0 0;
+  transform-origin: bottom;
+}
+
+.barra {
+  min-height: 2px;
+}
+
+.pago + .barra {
+  border-radius: 0;
+}
+
+.barra.prisao,
+.amostra.prisao {
+  background: var(--prisao);
+}
+
+.barra.penhora,
+.amostra.penhora {
+  background: var(--penhora);
+}
+
+.barra.sem-rito,
+.amostra.sem-rito {
+  background: var(--sem-rito);
+}
+
+.pago,
+.amostra.pago {
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0 4px,
+    color-mix(in srgb, var(--texto-suave) 55%, transparent) 4px 6px
+  );
+  border: 1px dashed var(--texto-suave);
+  border-bottom: 0;
+}
+
+.marco {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc((100% - (var(--n) - 1) * var(--g)) / var(--n) * var(--k) + var(--k) * var(--g) - var(--g) / 2);
+  border-left: 2px dashed var(--texto);
+  pointer-events: none;
+}
+
+.marco span {
+  position: absolute;
+  top: 2px;
+  left: var(--espaco-2);
+  padding: 0 var(--espaco-1);
+  background: var(--superficie);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.marco.a-esquerda span {
+  left: auto;
+  right: var(--espaco-2);
+}
+
+.eixo {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: var(--g);
+  margin-top: var(--espaco-2);
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.eixo span {
+  white-space: nowrap;
+  overflow: visible;
+}
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2) var(--espaco-5);
+  margin-top: var(--espaco-3);
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+}
+
+.amostra {
+  display: inline-block;
+  width: var(--espaco-3);
+  height: var(--espaco-3);
+  border-radius: var(--raio-amostra);
+  margin-right: var(--espaco-2);
+  vertical-align: -1px;
+}
+
+.amostra.pago {
+  border-bottom: 1px dashed var(--texto-suave);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .barra,
+  .pago {
+    animation: crescer 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @keyframes crescer {
+    from {
+      transform: scaleY(0);
+    }
+  }
+}
+
+/* Totais por rito */
+
+.resumo {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 0;
+  background: var(--superficie);
+  border: var(--fio-divisao);
+  border-radius: var(--raio-cartao);
+}
+
+.resumo.um {
+  grid-template-columns: minmax(0, 420px);
+}
+
+.so-impressao,
+.resumo.so-impressao {
+  display: none;
+}
+
+.total-rito {
+  padding: var(--espaco-4) var(--espaco-5) var(--espaco-5);
+}
+
+.total-rito + .total-rito {
+  border-left: var(--fio-divisao);
+}
+
+.total-rito h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.total-rito.prisao h3::before,
+.total-rito.penhora h3::before,
+.memoria h3::before {
+  content: '';
+  width: var(--espaco-3);
+  height: var(--espaco-3);
+  border-radius: var(--raio-amostra);
+}
+
+.total-rito.prisao h3::before {
+  background: var(--prisao);
+}
+
+.total-rito.penhora h3::before {
+  background: var(--penhora);
+}
+
+.total-rito .valor {
+  margin: var(--espaco-2) 0 var(--espaco-3);
+  font-size: 1.45rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* O total da execução pesa mais que os subtotais por rito: é ele que vai ao pedido. */
+.total-rito.geral h3 {
+  font-size: 1.05rem;
+}
+
+.total-rito.geral .valor {
+  color: var(--texto);
+  font-family: var(--fonte-titulo);
+  font-size: 1.85rem;
+  font-weight: 600;
+}
+
+.total-rito dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--espaco-1) var(--espaco-4);
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+  font-variant-numeric: tabular-nums;
+}
+
+.total-rito dd {
+  margin: 0;
+  text-align: right;
+  color: var(--texto);
+}
+
+/* Memória de cálculo */
+
+.cabecalho-memoria {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espaco-2) var(--espaco-4);
+  margin: 0 0 var(--espaco-1);
+}
+
+.titulo-memoria {
+  font-size: 1.05rem;
+  margin: 0;
+}
+
+.seletor-colunas {
+  font-size: 0.9rem;
+}
+
+.seletor-colunas > summary {
+  cursor: pointer;
+  color: var(--texto-suave);
+}
+
+.seletor-colunas > summary:hover {
+  color: var(--texto);
+}
+
+/* Aberto, ocupa a linha inteira embaixo do título, em vez de espremer as opções ao lado dele. */
+.seletor-colunas[open] {
+  flex-basis: 100%;
+}
+
+.seletor-colunas fieldset {
+  margin-top: var(--espaco-2);
+  padding: var(--espaco-2) var(--espaco-4) var(--espaco-1);
+  border: var(--fio-divisao);
+  border-radius: var(--raio-cartao);
+  background: var(--superficie);
+}
+
+.opcoes-colunas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--espaco-5);
+}
+
+.opcoes-colunas label.checkbox {
+  margin: var(--espaco-2) 0;
+  font-size: 0.9rem;
+}
+
+.opcoes-colunas label:has(input:disabled) {
+  color: var(--texto-suave);
+}
+
+.seletor-colunas .dica {
+  margin: var(--espaco-1) 0 var(--espaco-2);
+}
+
+.explica-colunas {
+  margin: 0 0 var(--espaco-3);
+  color: var(--texto-suave);
+  font-size: 0.8125rem;
+  max-width: var(--largura-leitura);
+}
+
+.memoria + .memoria {
+  margin-top: var(--espaco-5);
+}
+
+.memoria h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: var(--espaco-3) 0 2px;
+  font-size: 0.925rem;
+}
+
+.memoria h3::before {
+  display: none;
+}
+
+#tabela-prisao::before,
+#tabela-penhora::before {
+  display: block;
+}
+
+#tabela-prisao::before {
+  background: var(--prisao);
+}
+
+#tabela-penhora::before {
+  background: var(--penhora);
+}
+
+.regra-rito {
+  margin: 0 0 var(--espaco-3);
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+}
+
+.rolagem {
+  overflow-x: auto;
+  /*
+   * Os `.sr-only` das células são `position: absolute`: sem um ancestral posicionado aqui, eles
+   * escapam do recorte e alargam a página no celular (590px numa tela de 390px).
+   */
+  position: relative;
+}
+
+.memoria .rolagem {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+
+table {
+  width: 100%;
+  /* Layout fixo: as tabelas da prisão e da penhora alinham coluna com coluna. */
+  table-layout: fixed;
+  min-width: calc(var(--colunas, 10) * var(--largura-coluna-tabela));
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  background: var(--superficie);
+}
+
+caption {
+  caption-side: top;
+  padding: 0 0 var(--espaco-1);
+  text-align: left;
+  font-size: 0.75rem;
+  color: var(--texto-terciario);
+}
+
+th,
+td {
+  padding: var(--espaco-2) var(--espaco-1);
+  text-align: right;
+  white-space: nowrap;
+  border: 0;
+  border-bottom: var(--fio-divisao);
+}
+
+thead th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: normal;
+  color: var(--texto-suave);
+  border-bottom: 1px solid var(--borda-forte);
+  vertical-align: bottom;
+}
+
+thead th:first-child,
+tbody th,
+tfoot th {
+  text-align: left;
+}
+
+.memoria th:first-child,
+.memoria td:first-child {
+  padding-left: 0;
+}
+
+.memoria th:last-child,
+.memoria td:last-child {
+  padding-right: 0;
+}
+
+.memoria tbody td:last-child {
+  font-weight: 600;
+}
+
+thead th.col-parcela {
+  width: 8%;
+}
+
+thead th.col-vencimento {
+  width: 11.5%;
+}
+
+thead th.col-salario {
+  width: 9.5%;
+}
+
+thead th.col-devido,
+thead th.col-pago {
+  width: 9%;
+}
+
+thead th.col-fator {
+  width: 10.5%;
+}
+
+thead th.col-corrigido {
+  width: 10.5%;
+}
+
+thead th.col-juros-pct {
+  width: 12.5%;
+}
+
+thead th.col-juros {
+  width: 9%;
+}
+
+thead th.col-atualizado {
+  width: 10.5%;
+}
+
+tbody th {
+  white-space: normal;
+  font-weight: 600;
+}
+
+tbody tr:hover {
+  background: var(--superficie-hover);
+}
+
+.nota {
+  display: block;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  white-space: normal;
+  color: var(--texto-suave);
+}
+
+/* A célula de ações encolhe ao conteúdo (width: 1%): ali, a nota quebraria a cada palavra. */
+.acoes-salvo .nota {
+  white-space: nowrap;
+}
+
+tfoot th,
+tfoot td {
+  font-weight: 700;
+  border-bottom: 0;
+}
+
+tfoot .subtotal th,
+tfoot .subtotal td {
+  border-top: var(--fio-subtotal);
+}
+
+tfoot .total th,
+tfoot .total td {
+  border-top: var(--fio-total);
+}
+
+.total-final {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--espaco-4);
+  margin: var(--espaco-6) 0 0;
+  padding-top: var(--espaco-3);
+  border-top: var(--fio-resultado);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.total-final strong {
+  font-family: var(--fonte-titulo);
+  font-size: 1.85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+

@@ -1,0 +1,310 @@
+/*
+ * A faixa de situação fica parada no topo da página enquanto ela rola; o scroll-padding reserva a
+ * altura dela (medida em useAlturaFixa) para o foco nunca parar por baixo da faixa.
+ */
+html {
+  scroll-padding-top: var(--altura-situacao, 0px);
+}
+
+/* ---------- App Shell e barra lateral ---------- */
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.barra-lateral {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3) var(--espaco-4);
+  background: var(--barra-lateral);
+  border-bottom: var(--fio-divisao);
+}
+
+.topo-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-width: 0;
+}
+
+.monograma {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--espaco-6);
+  height: var(--espaco-6);
+  border-radius: var(--raio-cartao);
+  background: var(--destaque);
+  color: var(--destaque-texto);
+  font-family: var(--fonte-titulo);
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.marca-nome {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--texto);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.botao-recolher {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--espaco-6);
+  height: var(--espaco-6);
+  padding: var(--espaco-1);
+  border: 1px solid transparent;
+  border-radius: var(--raio-controle);
+  background: transparent;
+  color: var(--texto-suave);
+}
+
+.botao-recolher:hover {
+  background: var(--superficie-hover);
+  border-color: transparent;
+  color: var(--texto);
+}
+
+.nav-principal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: 36px;
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px solid transparent;
+  border-radius: var(--raio-controle);
+  background: transparent;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.nav-item svg {
+  flex: none;
+}
+
+.nav-item:hover {
+  background: var(--superficie-hover);
+  border-color: transparent;
+  color: var(--texto);
+}
+
+.nav-item.ativo {
+  background: var(--destaque-fundo);
+  color: var(--destaque);
+  font-weight: 600;
+}
+
+.nav-item.ativo:hover {
+  background: var(--destaque-fundo);
+  color: var(--destaque);
+}
+
+.botao-novo-calculo {
+  background: var(--destaque);
+  color: var(--destaque-texto);
+  font-weight: 600;
+}
+
+.botao-novo-calculo:hover {
+  background: var(--destaque-hover);
+  border-color: transparent;
+  color: var(--destaque-texto);
+}
+
+.rodape-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  padding-top: var(--espaco-2);
+  border-top: var(--fio-divisao);
+}
+
+.sessao-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-width: 0;
+}
+
+.sessao-email {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+  overflow-wrap: anywhere;
+}
+
+.erro-sair {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.area-principal {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+}
+
+.area-calculo[hidden] {
+  display: none;
+}
+
+.coluna-parametros {
+  padding: var(--espaco-4);
+}
+
+.topbar-workspace {
+  background: var(--superficie);
+  border-bottom: var(--fio-divisao);
+  padding: var(--espaco-3) var(--espaco-4);
+}
+
+.topbar-workspace.topbar-vazio {
+  display: none;
+}
+
+.topbar-titulo-vazio {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.35rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  color: var(--texto);
+}
+
+@media (min-width: 960px) {
+  .app-shell {
+    display: grid;
+    grid-template-columns: var(--largura-barra) minmax(0, 1fr);
+  }
+
+  .app-shell.recolhida {
+    grid-template-columns: var(--largura-barra-recolhida) minmax(0, 1fr);
+  }
+
+  .barra-lateral {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+    padding: var(--espaco-4) var(--espaco-3);
+    gap: var(--espaco-5);
+    border-bottom: 0;
+    border-right: var(--fio-divisao);
+    overflow-y: auto;
+  }
+
+  .botao-recolher {
+    display: inline-flex;
+  }
+
+  .nav-principal {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: var(--espaco-1);
+  }
+
+  .nav-item {
+    width: 100%;
+  }
+
+  .rodape-barra {
+    margin-top: auto;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    padding-top: var(--espaco-3);
+    gap: var(--espaco-2);
+  }
+
+  .sessao-barra {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--espaco-1);
+  }
+
+  .sessao-email {
+    padding: var(--espaco-1) var(--espaco-3) 0;
+  }
+
+  .erro-sair {
+    padding: 0 var(--espaco-3);
+  }
+
+  .area-principal {
+    padding: 0;
+  }
+
+  /* Sidebar recolhida: rótulos continuam acessíveis sem ocupar largura visual. */
+  .app-shell.recolhida .barra-lateral {
+    padding: var(--espaco-4) var(--espaco-2);
+    align-items: center;
+  }
+
+  .app-shell.recolhida .topo-barra {
+    flex-direction: column;
+    gap: var(--espaco-2);
+  }
+
+  .app-shell.recolhida .marca-nome,
+  .app-shell.recolhida .nav-rotulo,
+  .app-shell.recolhida .sessao-email {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .app-shell.recolhida .nav-principal,
+  .app-shell.recolhida .rodape-barra,
+  .app-shell.recolhida .sessao-barra {
+    align-items: center;
+  }
+
+  .app-shell.recolhida .nav-item {
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: var(--espaco-2);
+  }
+}
+

@@ -8,7 +8,6 @@ import {
   salvarCalculo,
   type CalculoRequest,
   type Demonstrativo as Resultado,
-  type ParcelaRequest,
   type ProcessoRequest,
   type Regime,
   type ResumoCalculo,
@@ -16,44 +15,30 @@ import {
 import { useAlturaFixa } from './alturaFixa'
 import { Demonstrativo, type AcaoDaSituacao } from './Demonstrativo'
 import { data, dataHora, mes } from './formato'
-import { EditorPensao } from './EditorPensao'
-import { CampoDecimal } from './CampoDecimal'
-import { Campo, ResumoErros } from './Campo'
+import { ResumoErros } from './Campo'
 import { Validacao, errosDoFormulario, type ErroDoResumo } from './validacao'
 import { armazenamentoDoNavegador, gravar, ler } from './armazenamento'
-import { estaVazia, fimDoMesAnterior, paraPedido, paraProcesso, parcelaVazia, rascunhoVazio } from './caso'
+import { estaVazia, fimDoMesAnterior, paraPedido, paraProcesso, parcelaVazia, rascunhoVazio, temDadosProcesso } from './caso'
 import { atualizarRascunho, paraRascunho, regimeSalvo, tituloPadrao, type RegimeSalvo } from './calculoSalvo'
 import { ListaCalculosSalvos, SalvarCalculo, type AcaoSalvo } from './CalculosSalvos'
 import { useSessao } from './sessao'
 import { JanelaUsuarios } from './Usuarios'
-import {
-  ESPERA_RASCUNHO_MS,
-  apagarRascunho,
-  ehRascunhoVazio,
-  lerRascunho,
-  salvarRascunho,
-  type Rascunho,
-} from './rascunho'
-import { EditorRegime } from './EditorRegime'
-import { BASES } from './pensao'
+import { apagarRascunho, ehRascunhoVazio, lerRascunho, type Rascunho } from './rascunho'
+import { useGravacaoDoRascunho } from './gravacaoDoRascunho'
 import { competenciasQuitadas, parcelasAntigas, textoDoAviso } from './prescricao'
-import { Dica } from './Dica'
 import { ehApple, ehAtalhoDeCalcular, rotuloDoAtalho } from './atalho'
 import { ESPERA_RECALCULO_MS, chaveDoPedido, formularioValido } from './recalculo'
 import { paraEditavel, regraVazia, type RegraEditavel } from './regime'
 import { avisoDeSerie, lerSerieIndisponivel, type AvisoDeSerie } from './serieIndisponivel'
-import { alternarTema, aplicarTema, lerTema, salvarTema, temaEfetivo, type PreferenciaTema } from './tema'
-import {
-  IconeBarraLateral,
-  IconeCalculo,
-  IconeChevron,
-  IconeLua,
-  IconeMais,
-  IconeSair,
-  IconeSalvos,
-  IconeSol,
-  IconeUsuarios,
-} from './Icones'
+import { BarraLateral, type Visualizacao } from './BarraLateral'
+import { CabecalhoVazio, ErroDoCalculo, ResultadoVazio } from './ResultadoVazio'
+import { alterarCampo } from './formulario/mudarRascunho'
+import { BlocoPensao } from './formulario/BlocoPensao'
+import { BlocoExecucao } from './formulario/BlocoExecucao'
+import { BlocoRegime, type Criterio } from './formulario/BlocoRegime'
+import { BlocoProcesso } from './formulario/BlocoProcesso'
+import { BlocoParcelas } from './formulario/BlocoParcelas'
+import { PeDoFormulario } from './formulario/PeDoFormulario'
 import './App.css'
 
 /**
@@ -65,13 +50,7 @@ const faltamRegras = (r: Rascunho) => (r.tema1368 ? r.regimeTema1368 === null : 
 /** O processo como texto comparável: mudar só ele não muda o cálculo, mas muda o PDF. */
 const textoDoProcesso = (processo: ProcessoRequest) => JSON.stringify(paraProcesso(processo) ?? null)
 
-/** Diz se algum dos quatro campos opcionais de identificação do processo está preenchido. */
-const temDadosProcesso = (p: ProcessoRequest) =>
-  Boolean(p.numero.trim() || p.juizo.trim() || p.exequente.trim() || p.executado.trim())
-
 const CHAVE_BARRA_RECOLHIDA = 'debeatur:barra-recolhida'
-
-type Visualizacao = 'calculo' | 'salvos' | 'usuarios'
 
 interface Calculo {
   /** Muda a cada clique em Calcular, para o demonstrativo recomeçar do topo; o recálculo automático o mantém. */
@@ -112,28 +91,10 @@ interface Troca {
 
 function App() {
   const sessao = useSessao()
-  const [saindo, setSaindo] = useState(false)
-  const [erroSair, setErroSair] = useState<string | null>(null)
   const [visualizacao, setVisualizacao] = useState<Visualizacao>('calculo')
   const [barraRecolhida, setBarraRecolhida] = useState(
     () => ler(armazenamentoDoNavegador(), CHAVE_BARRA_RECOLHIDA) === '1',
   )
-  const [preferenciaTema, setPreferenciaTema] = useState<PreferenciaTema>(() => lerTema(armazenamentoDoNavegador()))
-  const [sistemaEscuro, setSistemaEscuro] = useState(() =>
-    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-      ? window.matchMedia('(prefers-color-scheme: dark)').matches
-      : false,
-  )
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
-    const midia = window.matchMedia('(prefers-color-scheme: dark)')
-    const atualizar = () => setSistemaEscuro(midia.matches)
-    midia.addEventListener('change', atualizar)
-    return () => midia.removeEventListener('change', atualizar)
-  }, [])
-
-  const temaEscuro = temaEfetivo(preferenciaTema, sistemaEscuro) === 'escuro'
 
   function alternarBarra() {
     setBarraRecolhida((atual) => {
@@ -143,25 +104,6 @@ function App() {
     })
   }
 
-  function trocarTema() {
-    const proximo = alternarTema(preferenciaTema, sistemaEscuro)
-    setPreferenciaTema(proximo)
-    aplicarTema(proximo)
-    salvarTema(armazenamentoDoNavegador(), proximo)
-  }
-
-  /** Sem resposta do servidor, a sessão continua e o erro fica escrito na barra lateral. */
-  async function sairDaSessao() {
-    if (!sessao) return
-    setErroSair(null)
-    setSaindo(true)
-    try {
-      await sessao.sair()
-    } catch (e) {
-      setErroSair(`Não foi possível sair. ${e instanceof Error ? e.message : String(e)}`)
-      setSaindo(false)
-    }
-  }
   // Lido uma vez, na carga: o caso em que a pessoa estava antes de recarregar ou fechar a aba.
   const [inicio] = useState(() => {
     const salvo = lerRascunho(armazenamentoDoNavegador())
@@ -185,15 +127,13 @@ function App() {
     ritosPelaLei,
     pensao,
     parcelas,
-    outrasAbertas,
     regimeProprio,
     nomeRegime,
     regras,
     tema1368,
     regimeTema1368,
   } = rascunho
-  const alterar = <K extends keyof Rascunho>(campo: K, valor: Rascunho[K]) =>
-    setRascunho((atual) => ({ ...atual, [campo]: valor }))
+  const alterar = alterarCampo(setRascunho)
   const [mesFechado] = useState(() => mes(fimDoMesAnterior().slice(0, 7)))
   /** Quando o rascunho restaurado na carga foi salvo; some com o "Limpar". */
   const [restauradoDe, setRestauradoDe] = useState(inicio.salvoEm)
@@ -286,39 +226,7 @@ function App() {
 
   const emBranco = useMemo(() => ehRascunhoVazio(rascunho, rascunhoVazio()), [rascunho])
 
-  /** O que está no navegador agora; abrir a página sem mexer em nada não regrava, nem muda a hora do rascunho. */
-  const ultimoSalvo = useRef(JSON.stringify(inicio.rascunho))
-  /** A gravação esperando a pausa na digitação; sair da página a faz na hora. */
-  const gravacaoPendente = useRef<(() => void) | null>(null)
-  // Cada edição vai para o navegador, depois de uma pausa; o formulário em branco apaga o que havia.
-  useEffect(() => {
-    const texto = JSON.stringify(rascunho)
-    if (texto === ultimoSalvo.current) {
-      gravacaoPendente.current = null
-      return
-    }
-    const gravarAgora = () => {
-      gravacaoPendente.current = null
-      ultimoSalvo.current = texto
-      const armazenamento = armazenamentoDoNavegador()
-      if (emBranco) apagarRascunho(armazenamento, aba)
-      else salvarRascunho(armazenamento, rascunho, aba)
-    }
-    gravacaoPendente.current = gravarAgora
-    const espera = setTimeout(gravarAgora, ESPERA_RASCUNHO_MS)
-    return () => clearTimeout(espera)
-  }, [rascunho, emBranco, aba])
-  useEffect(() => {
-    const descarregar = () => gravacaoPendente.current?.()
-    window.addEventListener('pagehide', descarregar)
-    return () => {
-      window.removeEventListener('pagehide', descarregar)
-      descarregar()
-    }
-  }, [])
-
-  const alterarParcela = (indice: number, campo: keyof ParcelaRequest, valor: string) =>
-    setRascunho((r) => ({ ...r, parcelas: r.parcelas.map((p, i) => (i === indice ? { ...p, [campo]: valor } : p)) }))
+  useGravacaoDoRascunho(rascunho, emBranco, aba, inicio.rascunho)
 
   function usarPensao(ativa: boolean) {
     setRascunho((r) => {
@@ -328,10 +236,6 @@ function App() {
       // As que sobraram ficam à vista: um campo obrigatório escondido trava o envio sem aviso.
       return { ...r, comPensao: true, parcelas: restantes, outrasAbertas: r.outrasAbertas || restantes.length > 0 }
     })
-  }
-
-  function adicionarParcela() {
-    setRascunho((r) => ({ ...r, parcelas: [...r.parcelas, parcelaVazia()], outrasAbertas: true }))
   }
 
   /**
@@ -384,7 +288,7 @@ function App() {
    * se escolhe outro; sem regras, o editor começa pelas do Tema 1368, se foi dele que se veio, ou
    * pelas do regime padrão.
    */
-  function usarCriterio(criterio: 'padrao' | 'tema1368' | 'titulo') {
+  function usarCriterio(criterio: Criterio) {
     const r: Rascunho = { ...rascunho, tema1368: criterio === 'tema1368', regimeProprio: criterio === 'titulo' }
     if (criterio === 'titulo' && r.regras.length === 0 && rascunho.regimeTema1368) {
       r.regras = paraEditavel(rascunho.regimeTema1368.regras)
@@ -824,64 +728,6 @@ function App() {
       ? 'desatualizado'
       : 'atualizando'
 
-  const camposDaParcela = (p: ParcelaRequest, i: number) => (
-    <fieldset key={i} className="parcela">
-      <legend className="sr-only">Parcela {i + 1}</legend>
-      <Campo rotulo="Descrição" seVazio="Descreva a parcela (ex.: despesa escolar de março).">
-        <input required value={p.descricao} onChange={(e) => alterarParcela(i, 'descricao', e.target.value)} />
-      </Campo>
-      <Campo rotulo="Valor (R$)" seVazio="Informe o valor (ex.: 1.234,56).">
-        <CampoDecimal casas={2} required value={p.valor} onValor={(v) => alterarParcela(i, 'valor', v)} />
-      </Campo>
-      <Campo rotulo="Início da correção">
-        <input
-          type="date"
-          required
-          value={p.inicioCorrecao}
-          onChange={(e) => alterarParcela(i, 'inicioCorrecao', e.target.value)}
-        />
-      </Campo>
-      <Campo rotulo="Início dos juros">
-        <input type="date" value={p.inicioJuros ?? ''} onChange={(e) => alterarParcela(i, 'inicioJuros', e.target.value)} />
-      </Campo>
-      {(parcelas.length > 1 || comPensao) && (
-        <button
-          type="button"
-          className="secundario"
-          aria-label={`Remover a parcela ${p.descricao || i + 1}`}
-          onClick={() => alterar('parcelas', parcelas.filter((_, j) => j !== i))}
-        >
-          Remover
-        </button>
-      )}
-    </fieldset>
-  )
-
-  const resumoPensao = !comPensao
-    ? 'Parcelas avulsas'
-    : /^\d{4}-\d{2}$/.test(pensao.primeiroMes) && /^\d{4}-\d{2}$/.test(pensao.ultimoMes)
-      ? `${mes(pensao.primeiroMes)} a ${mes(pensao.ultimoMes)}`
-      : BASES[pensao.base]
-
-  const resumoExecucao = [
-    /^\d{4}-\d{2}-\d{2}$/.test(dataBase) ? `Até ${data(dataBase)}` : null,
-    comPensao ? (separarRitos ? 'ritos separados' : 'débito único') : null,
-  ]
-    .filter(Boolean)
-    .join(' · ')
-
-  const resumoRegime = tema1368
-    ? 'Tema 1368/STJ'
-    : regimeProprio
-      ? nomeRegime.trim() || 'Critérios do título'
-      : 'Padrão TJMG'
-
-  const resumoProcesso =
-    processo.numero.trim() || processo.juizo.trim() || processo.exequente.trim() || processo.executado.trim()
-
-  const resumoOutras =
-    parcelas.length > 0 ? `${parcelas.length} ${parcelas.length === 1 ? 'parcela' : 'parcelas'}` : ''
-
   function novoCalculo() {
     setVisualizacao('calculo')
     if (!emBranco || calculo) limpar()
@@ -889,108 +735,13 @@ function App() {
 
   return (
     <div className={barraRecolhida ? 'app-shell recolhida' : 'app-shell'}>
-      <aside className="barra-lateral" aria-label="Menu do aplicativo">
-        <div className="topo-barra">
-          <div className="marca">
-            <span className="monograma" aria-hidden="true">
-              D
-            </span>
-            <h1 className="marca-nome">Debeatur</h1>
-          </div>
-          <button
-            type="button"
-            className="botao-recolher"
-            aria-expanded={!barraRecolhida}
-            aria-label={barraRecolhida ? 'Expandir barra lateral' : 'Recolher barra lateral'}
-            title={barraRecolhida ? 'Expandir barra lateral' : 'Recolher barra lateral'}
-            onClick={alternarBarra}
-          >
-            <IconeBarraLateral />
-          </button>
-        </div>
-
-        <button
-          type="button"
-          className="nav-item botao-novo-calculo"
-          title={barraRecolhida ? 'Novo cálculo' : undefined}
-          onClick={novoCalculo}
-        >
-          <IconeMais />
-          <span className="nav-rotulo">Novo cálculo</span>
-        </button>
-
-        <nav className="nav-principal" aria-label="Navegação principal">
-          <button
-            type="button"
-            className={visualizacao === 'calculo' ? 'nav-item ativo' : 'nav-item'}
-            aria-current={visualizacao === 'calculo' ? 'page' : undefined}
-            title={barraRecolhida ? 'Cálculo ativo' : undefined}
-            onClick={() => setVisualizacao('calculo')}
-          >
-            <IconeCalculo />
-            <span className="nav-rotulo">Cálculo ativo</span>
-          </button>
-          <button
-            type="button"
-            className={visualizacao === 'salvos' ? 'nav-item ativo' : 'nav-item'}
-            aria-current={visualizacao === 'salvos' ? 'page' : undefined}
-            title={barraRecolhida ? 'Cálculos salvos' : undefined}
-            onClick={() => setVisualizacao('salvos')}
-          >
-            <IconeSalvos />
-            <span className="nav-rotulo">Cálculos salvos</span>
-          </button>
-          {sessao?.papel === 'ADMIN' && (
-            <button
-              type="button"
-              className={visualizacao === 'usuarios' ? 'nav-item ativo' : 'nav-item'}
-              aria-current={visualizacao === 'usuarios' ? 'page' : undefined}
-              title={barraRecolhida ? 'Usuários' : undefined}
-              onClick={() => setVisualizacao('usuarios')}
-            >
-              <IconeUsuarios />
-              <span className="nav-rotulo">Usuários</span>
-            </button>
-          )}
-        </nav>
-
-        <div className="rodape-barra">
-          <button
-            type="button"
-            className="nav-item botao-tema"
-            title={barraRecolhida ? (temaEscuro ? 'Tema claro' : 'Tema escuro') : undefined}
-            onClick={trocarTema}
-          >
-            {temaEscuro ? <IconeSol /> : <IconeLua />}
-            <span className="nav-rotulo">{temaEscuro ? 'Tema claro' : 'Tema escuro'}</span>
-          </button>
-
-          {sessao && (
-            <div className="sessao-barra">
-              <p className="sessao-email" id="sessao-email">
-                {sessao.email}
-              </p>
-              <button
-                type="button"
-                className={saindo ? 'nav-item botao-sair esperando' : 'nav-item botao-sair'}
-                aria-describedby="sessao-email"
-                disabled={saindo}
-                title={barraRecolhida ? 'Sair' : undefined}
-                onClick={() => void sairDaSessao()}
-              >
-                <IconeSair />
-                <span className="nav-rotulo">{saindo ? 'Saindo…' : 'Sair'}</span>
-              </button>
-            </div>
-          )}
-
-          {erroSair && (
-            <p className="erro erro-sair" role="alert">
-              {erroSair}
-            </p>
-          )}
-        </div>
-      </aside>
+      <BarraLateral
+        recolhida={barraRecolhida}
+        aoAlternar={alternarBarra}
+        visualizacao={visualizacao}
+        aoNavegar={setVisualizacao}
+        aoNovoCalculo={novoCalculo}
+      />
 
       <main className="area-principal">
         <div className="area-calculo" hidden={visualizacao !== 'calculo'}>
@@ -998,377 +749,43 @@ function App() {
             <Validacao value={validacao}>
               <form ref={formulario} className="formulario-calculo" noValidate onSubmit={enviar}>
                 {resumoAberto && <ResumoErros ref={resumoRef} erros={resumoAberto.erros} />}
-                <section className="bloco" aria-labelledby="bloco-pensao">
-                  <div className="bloco-cabecalho">
-                    <h2 id="bloco-pensao">Pensão</h2>
-                    <span className="bloco-resumo">{resumoPensao}</span>
-                  </div>
-                  <label className="checkbox">
-                    <input type="checkbox" checked={comPensao} onChange={(e) => usarPensao(e.target.checked)} />
-                    Pensão alimentícia mensal
-                  </label>
-                  {comPensao && <EditorPensao pensao={pensao} onPensao={(p) => alterar('pensao', p)} />}
-                  {/* A região fica sempre na página, para o leitor de tela anunciar o aviso quando ele aparece. */}
-                  <div role="status">
-                    {avisoPrescricao && (
-                      <p className="aviso aviso-prescricao">
-                        <strong>{avisoPrescricao.fato}</strong> {avisoPrescricao.detalhe}
-                      </p>
-                    )}
-                  </div>
-                </section>
-
-                {/* A data-base e o ajuizamento mudam o valor: ficam fora de "Processo", cujos campos são opcionais e só identificam o PDF e a planilha. */}
-                <section className="bloco" aria-labelledby="bloco-execucao">
-                  <div className="bloco-cabecalho">
-                    <h2 id="bloco-execucao">Execução</h2>
-                    {resumoExecucao && <span className="bloco-resumo">{resumoExecucao}</span>}
-                  </div>
-                  <div className="campos quatro">
-                    <Campo rotulo="Data-base do cálculo">
-                      <input
-                        type="date"
-                        required
-                        aria-describedby="dica-data-base"
-                        value={dataBase}
-                        onChange={(e) => alterar('dataBase', e.target.value)}
-                      />
-                    </Campo>
-                    {ritosAtivos && (
-                      <Campo rotulo="Ajuizamento da execução">
-                        <input
-                          type="date"
-                          required
-                          value={pensao.ajuizamento}
-                          onChange={(e) => alterar('pensao', { ...pensao, ajuizamento: e.target.value })}
-                        />
-                      </Campo>
-                    )}
-                  </div>
-                  {/* O que fica de fora muda o valor, então fica à vista; só o porquê vai para o "Saiba mais". */}
-                  <Dica
-                    id="dica-data-base"
-                    curta="O débito é atualizado até esta data: parada no fim do mês anterior, ela deixa de fora a correção e os juros do mês corrente."
-                  >
-                    Ela começa no fim do mês anterior porque o índice de {mesFechado} só sai por volta do dia 10. Depois
-                    que ele sair, avance a data-base.
-                  </Dica>
-
-                  {comPensao && (
-                    <>
-                      <label className="checkbox">
-                        <input
-                          type="checkbox"
-                          checked={separarRitos}
-                          onChange={(e) => alterar('separarRitos', e.target.checked)}
-                        />
-                        Separar os ritos da prisão e da penhora (art. 528 do CPC)
-                      </label>
-                      {separarRitos ? (
-                        <div className="opcoes-recuadas" role="radiogroup" aria-labelledby="pergunta-ritos">
-                          <p id="pergunta-ritos" className="dica">
-                            Quais parcelas vão para a prisão? As demais vão para a penhora.
-                          </p>
-                          <label className="checkbox">
-                            <input
-                              type="radio"
-                              name="regraRitos"
-                              checked={!ritosPelaLei}
-                              onChange={() => alterar('ritosPelaLei', false)}
-                            />
-                            As três últimas do cálculo (DPMG)
-                          </label>
-                          <label className="checkbox">
-                            <input
-                              type="radio"
-                              name="regraRitos"
-                              checked={ritosPelaLei}
-                              onChange={() => alterar('ritosPelaLei', true)}
-                            />
-                            As três até o ajuizamento e as que vencem depois dele (art. 528, §7º, do CPC)
-                          </label>
-                          <Dica curta="As duas regras coincidem quando o cálculo termina no ajuizamento.">
-                            A planilha da DPMG põe na prisão os três últimos meses do cálculo. A lei e a Súmula 309 do
-                            STJ põem as três parcelas anteriores ao ajuizamento e todas as que vencem no curso do
-                            processo. Num cálculo atualizado depois do ajuizamento, a regra da DPMG manda para a penhora
-                            parcelas que a lei põe na prisão.
-                          </Dica>
-                        </div>
-                      ) : (
-                        <p className="dica recuo">Sem a separação, todas as parcelas formam um débito só.</p>
-                      )}
-                    </>
-                  )}
-
-                  <label className="checkbox">
-                    <input
-                      type="checkbox"
-                      checked={aplicarArt523}
-                      onChange={(e) => alterar('aplicarArt523', e.target.checked)}
-                    />
-                    {ritosAtivos
-                      ? 'Multa e honorários do art. 523, §1º, do CPC (10% + 10%) sobre a penhora'
-                      : 'Multa e honorários do art. 523, §1º, do CPC (10% + 10%)'}
-                  </label>
-                  {aplicarArt523 && (
-                    <div className="opcoes-recuadas" role="radiogroup" aria-labelledby="pergunta-honorarios">
-                      <p id="pergunta-honorarios" className="dica">
-                        Sobre o que incidem os honorários?
-                      </p>
-                      <label className="checkbox">
-                        <input
-                          type="radio"
-                          name="baseHonorarios"
-                          checked={!honorariosSobreAMulta}
-                          onChange={() => alterar('honorariosSobreAMulta', false)}
-                        />
-                        Sobre o débito, sem a multa (DPMG)
-                      </label>
-                      <label className="checkbox">
-                        <input
-                          type="radio"
-                          name="baseHonorarios"
-                          checked={honorariosSobreAMulta}
-                          onChange={() => alterar('honorariosSobreAMulta', true)}
-                        />
-                        Sobre o débito com a multa (CADEJ)
-                      </label>
-                      <Dica curta="As fontes divergem; o padrão é o da planilha da Defensoria.">
-                        A planilha da DPMG calcula multa e honorários, cada um, sobre o débito, como o STJ (REsp
-                        1.757.033/DF). O CADEJ do TJMG, usado pelas contadorias, calcula os honorários sobre o débito já
-                        acrescido da multa.
-                      </Dica>
-                    </div>
-                  )}
-                </section>
-
-                <details
-                  open
-                  className="bloco bloco-colapsavel"
-                  onInvalidCapture={(e) => {
-                    e.currentTarget.open = true
-                  }}
-                >
-                  <summary className="bloco-sumario">
-                    <h2 id="bloco-regime">Correção e juros</h2>
-                    <span className="bloco-sumario-meta">
-                      <span className="bloco-resumo">{resumoRegime}</span>
-                      <IconeChevron className="icone-chevron" />
-                    </span>
-                  </summary>
-                  <div className="bloco-corpo">
-                    <p id="pergunta-regime" className="dica">
-                      O que o título fixou?
-                    </p>
-                    <div className="opcoes-regime" role="radiogroup" aria-labelledby="bloco-regime pergunta-regime">
-                      <label className="checkbox">
-                        <input
-                          type="radio"
-                          name="regime"
-                          checked={!tema1368 && !regimeProprio}
-                          onChange={() => usarCriterio('padrao')}
-                        />
-                        Regime padrão do TJMG (tabela da CGJ + 1% a.m.; desde a Lei 14.905/2024, IPCA + taxa legal)
-                      </label>
-                      <label className="checkbox">
-                        <input type="radio" name="regime" checked={tema1368} onChange={() => usarCriterio('tema1368')} />
-                        Título omisso ou “juros legais”: Tema 1368/STJ (SELIC até 07/2024; desde 08/2024, IPCA + taxa
-                        legal)
-                      </label>
-                      <label className="checkbox">
-                        <input
-                          type="radio"
-                          name="regime"
-                          checked={!tema1368 && regimeProprio}
-                          onChange={() => usarCriterio('titulo')}
-                        />
-                        Outros critérios fixados no título
-                      </label>
-                    </div>
-                    {tema1368 && (
-                      <Dica curta="SELIC de 01/2003 a 07/2024, sem outros juros; agosto/2024 inteiro já com IPCA + taxa legal, como no CADEJ do TJMG. Parcela anterior a 01/2003 vai em “Outros critérios fixados no título”.">
-                        A SELIC engloba correção e juros (Tema 1368/STJ, REsp 2.199.164/PR) e vale desde o CC/2002, em
-                        vigor em 11/01/2003. Antes disso, a taxa do art. 406 seguia o CC/1916, e os critérios vêm do
-                        título.
-                      </Dica>
-                    )}
-                    {tema1368 && falhaTema1368 && regimeTema1368 === null && (
-                      <p className="aviso" role="alert">
-                        <strong>O regime do Tema 1368 não carregou.</strong> Sem ele, o cálculo não sai; confira a
-                        conexão e tente de novo.{' '}
-                        <button type="button" className="secundario" onClick={buscarTemaDeNovo}>
-                          Tentar de novo
-                        </button>
-                      </p>
-                    )}
-                    {!tema1368 && regimeProprio && (
-                      <EditorRegime
-                        nome={nomeRegime}
-                        onNome={(n) => alterar('nomeRegime', n)}
-                        regras={regras}
-                        onRegras={(r) => alterar('regras', r)}
-                      />
-                    )}
-                  </div>
-                </details>
-
-                <details
-                  className="bloco bloco-colapsavel bloco-processo"
-                  open={processoAberto}
-                  onToggle={(e) => setProcessoAberto(e.currentTarget.open)}
-                >
-                  <summary className="bloco-sumario">
-                    <h2 id="bloco-processo">Processo</h2>
-                    <span className="badge-opcional">Opcional</span>
-                    <span className="bloco-sumario-meta">
-                      {resumoProcesso && <span className="bloco-resumo">{resumoProcesso}</span>}
-                      <IconeChevron className="icone-chevron" />
-                    </span>
-                  </summary>
-                  <div className="bloco-corpo">
-                    <div className="campos quatro">
-                      <label>
-                        Número do processo
-                        <input
-                          maxLength={50}
-                          placeholder="0000000-00.0000.8.13.0000"
-                          value={processo.numero}
-                          onChange={(e) => alterar('processo', { ...processo, numero: e.target.value })}
-                        />
-                      </label>
-                      <label>
-                        Juízo
-                        <input
-                          maxLength={200}
-                          value={processo.juizo}
-                          onChange={(e) => alterar('processo', { ...processo, juizo: e.target.value })}
-                        />
-                      </label>
-                      <label>
-                        Exequente
-                        <input
-                          maxLength={200}
-                          value={processo.exequente}
-                          onChange={(e) => alterar('processo', { ...processo, exequente: e.target.value })}
-                        />
-                      </label>
-                      <label>
-                        Executado
-                        <input
-                          maxLength={200}
-                          value={processo.executado}
-                          onChange={(e) => alterar('processo', { ...processo, executado: e.target.value })}
-                        />
-                      </label>
-                    </div>
-                    <p className="dica">Opcionais: só identificam o processo no cabeçalho do PDF e da planilha.</p>
-                  </div>
-                </details>
-
-                {comPensao ? (
-                  <details
-                    className="bloco bloco-colapsavel"
-                    open={outrasAbertas}
-                    onToggle={(e) => alterar('outrasAbertas', e.currentTarget.open)}
-                    // Fechado, o campo inválido não recebe foco e o navegador barra o envio sem mensagem;
-                    // abre na hora, antes de o navegador procurar o campo para avisar.
-                    onInvalidCapture={(e) => {
-                      e.currentTarget.open = true
-                    }}
-                  >
-                    <summary className="bloco-sumario">
-                      <h2>Outras parcelas{parcelas.length > 0 && ` (${parcelas.length})`}</h2>
-                      {parcelas.length === 0 && <span className="badge-opcional">Opcional</span>}
-                      <span className="bloco-sumario-meta">
-                        {resumoOutras && <span className="bloco-resumo">{resumoOutras}</span>}
-                        <IconeChevron className="icone-chevron" />
-                      </span>
-                    </summary>
-                    <div className="bloco-corpo">
-                      <p className="dica">
-                        Valores fora da pensão, como despesas extraordinárias, com a própria data de correção e de
-                        juros.
-                      </p>
-                      {parcelas.map(camposDaParcela)}
-                      <button type="button" className="secundario" onClick={adicionarParcela}>
-                        Adicionar parcela
-                      </button>
-                    </div>
-                  </details>
-                ) : (
-                  <section className="bloco" aria-labelledby="bloco-parcelas">
-                    <div className="bloco-cabecalho">
-                      <h2 id="bloco-parcelas">Parcelas</h2>
-                      {resumoOutras && <span className="bloco-resumo">{resumoOutras}</span>}
-                    </div>
-                    {parcelas.map(camposDaParcela)}
-                    <button type="button" className="secundario" onClick={adicionarParcela}>
-                      Adicionar parcela
-                    </button>
-                  </section>
-                )}
-
-                <div ref={pe} className="enviar">
-                  <div className="botoes">
-                    {/* Depois do primeiro cálculo, o andamento aparece no demonstrativo, e o botão não pisca a cada edição. */}
-                    <button
-                      type="submit"
-                      className="esperando"
-                      disabled={(carregando || calcularAoChegar) && !calculo}
-                      aria-keyshortcuts={atalho.aria}
-                    >
-                      {(carregando || calcularAoChegar) && !calculo ? 'Calculando…' : 'Calcular'}
-                    </button>
-                    <button type="button" className="secundario" onClick={limpar} disabled={emBranco && !calculo}>
-                      Limpar
-                    </button>
-                    {/* O leitor de tela já anuncia o atalho pelo aria-keyshortcuts do Calcular. */}
-                    <span className="atalho" aria-hidden="true">
-                      <kbd>{atalho.tela}</kbd> calcula de qualquer campo
-                    </span>
-                  </div>
-                  <p className="aviso" role="status">
-                    {avisoDoRegime}
-                  </p>
-                  {/* Só o que muda vai no status; o texto fixo abaixo seria relido a cada troca. */}
-                  <p className="dica rascunho" role="status">
-                    {podeDesfazer && troca.motivo === 'limpar' ? (
-                      <>
-                        Formulário limpo.{' '}
-                        <button type="button" className="secundario" onClick={desfazer}>
-                          Desfazer
-                        </button>
-                      </>
-                    ) : (
-                      !emBranco && (
-                        <>
-                          {origem && `${descricaoDaOrigem(origem)} `}
-                          {podeDesfazer && (
-                            <>
-                              <button type="button" className="secundario" onClick={desfazer}>
-                                Desfazer
-                              </button>{' '}
-                            </>
-                          )}
-                          {restauradoDe && `Caso restaurado do rascunho de ${dataHora(restauradoDe)}.`}
-                        </>
-                      )
-                    )}
-                  </p>
-                  {/* Uma frase à vista, para o pé fixo não tomar a coluna em tela de notebook; o resto, no "Saiba mais". */}
-                  {(calculo || !emBranco) && (
-                    <Dica
-                      curta={
-                        calculo
-                          ? 'O demonstrativo se atualiza a cada alteração, e o formulário fica guardado neste navegador.'
-                          : 'O formulário fica guardado neste navegador.'
-                      }
-                    >
-                      Em computador compartilhado, use Limpar ao terminar. O Limpar não apaga os cálculos salvos, que
-                      ficam no servidor até serem excluídos na lista de Cálculos salvos.
-                    </Dica>
-                  )}
-                </div>
+                <BlocoPensao
+                  comPensao={comPensao}
+                  pensao={pensao}
+                  aoUsarPensao={usarPensao}
+                  aoPensao={(p) => alterar('pensao', p)}
+                  avisoPrescricao={avisoPrescricao}
+                />
+                <BlocoExecucao rascunho={rascunho} mudar={setRascunho} mesFechado={mesFechado} />
+                <BlocoRegime
+                  rascunho={rascunho}
+                  mudar={setRascunho}
+                  aoCriterio={usarCriterio}
+                  falhaTema1368={falhaTema1368}
+                  aoBuscarTemaDeNovo={buscarTemaDeNovo}
+                />
+                <BlocoProcesso
+                  processo={processo}
+                  aoProcesso={(p) => alterar('processo', p)}
+                  aberto={processoAberto}
+                  aoAbrir={setProcessoAberto}
+                />
+                <BlocoParcelas rascunho={rascunho} mudar={setRascunho} />
+                <PeDoFormulario
+                  ref={pe}
+                  calculando={(carregando || calcularAoChegar) && !calculo}
+                  atalho={atalho}
+                  aoLimpar={limpar}
+                  limparDesabilitado={emBranco && !calculo}
+                  avisoDoRegime={avisoDoRegime}
+                  limpo={podeDesfazer && troca.motivo === 'limpar'}
+                  podeDesfazer={podeDesfazer}
+                  aoDesfazer={desfazer}
+                  emBranco={emBranco}
+                  textoDaOrigem={origem && descricaoDaOrigem(origem)}
+                  restauradoDe={restauradoDe}
+                  comCalculo={calculo !== null}
+                />
               </form>
             </Validacao>
           </div>
@@ -1377,20 +794,7 @@ function App() {
             ref={definirTopbar}
             className={calculo ? 'topbar-workspace' : 'topbar-workspace topbar-vazio'}
           >
-            {!calculo && (
-              <div className="cabecalho-resultado cabecalho-vazio">
-                <div className="cabecalho-titulo">
-                  <p className="cabecalho-meta">
-                    <span>{comPensao ? 'Alimentos · Art. 524 do CPC' : 'Cumprimento de sentença · Art. 524 do CPC'}</span>
-                    <span className="meta-separador" aria-hidden="true">
-                      ·
-                    </span>
-                    <span className="selo-segredo">Segredo de justiça (art. 189, II, do CPC)</span>
-                  </p>
-                  <p className="topbar-titulo-vazio">Novo cálculo</p>
-                </div>
-              </div>
-            )}
+            {!calculo && <CabecalhoVazio comPensao={comPensao} />}
           </header>
 
           <div className="resultado">
@@ -1399,35 +803,10 @@ function App() {
               formulário ainda bate com o demonstrativo, os números valem, e o erro fica aqui.
             */}
             {mensagemDeErro && !desatualizado && (
-              <p className={avisoSerie?.recente ? 'erro pendente' : 'erro'} role="alert">
-                {avisoSerie ? (
-                  <>
-                    <strong>{avisoSerie.fato}</strong> {avisoSerie.detalhe}
-                    {sugerida && (
-                      <>
-                        {' '}
-                        <button type="button" className="secundario" onClick={() => usarDataBase(sugerida)}>
-                          Usar a data-base {data(sugerida)}
-                        </button>
-                      </>
-                    )}
-                  </>
-                ) : (
-                  mensagemDeErro
-                )}
-              </p>
+              <ErroDoCalculo mensagem={mensagemDeErro} serie={avisoSerie} aoUsarDataBase={usarDataBase} />
             )}
 
-            {!calculo && (
-              <div className="resultado-vazio">
-                <div className="resultado-vazio-cartao">
-                  <p className="resultado-vazio-titulo">Demonstrativo de cálculo</p>
-                  <p className="resultado-vazio-texto">
-                    O demonstrativo aparece aqui depois do primeiro cálculo e acompanha cada alteração no formulário.
-                  </p>
-                </div>
-              </div>
-            )}
+            {!calculo && <ResultadoVazio />}
 
             {calculo && (
               <Demonstrativo

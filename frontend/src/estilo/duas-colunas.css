@@ -1,0 +1,181 @@
+/* ---------- Duas colunas (Split-view) ---------- */
+
+/*
+ * Em tela larga, o formulário fica à esquerda, parado enquanto o demonstrativo rola à direita, e
+ * tem rolagem própria, com o Calcular sempre à vista no pé. Cada edição aparece ao lado, sem
+ * precisar descer a página até o resultado e subir de volta.
+ */
+@media (min-width: 1200px) {
+  html {
+    scroll-padding-top: calc(var(--altura-topbar, 0px) + var(--altura-situacao, 0px));
+  }
+
+  .area-principal {
+    padding: 0;
+  }
+
+  .area-calculo {
+    display: grid;
+    grid-template-columns: minmax(350px, 386px) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 0;
+    align-items: stretch;
+    max-width: none;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .topbar-workspace {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    padding: var(--espaco-3) var(--espaco-5);
+  }
+
+  .topbar-workspace.topbar-vazio {
+    display: block;
+  }
+
+  .coluna-parametros {
+    grid-column: 1;
+    grid-row: 2;
+    position: sticky;
+    top: var(--altura-topbar, 0px);
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - var(--altura-topbar, 0px));
+    height: calc(100dvh - var(--altura-topbar, 0px));
+    padding: var(--espaco-4) var(--espaco-3) 0 var(--espaco-4);
+    background: var(--fundo);
+    border-right: var(--fio-divisao);
+  }
+
+  .coluna-parametros .bloco {
+    padding: var(--espaco-4);
+    margin-top: var(--espaco-3);
+  }
+
+  .coluna-parametros .bloco:first-child {
+    margin-top: 0;
+  }
+
+  .coluna-parametros details.bloco-colapsavel {
+    padding: 0;
+  }
+
+  .coluna-parametros details.bloco-colapsavel > summary.bloco-sumario {
+    padding: var(--espaco-3) var(--espaco-4);
+  }
+
+  .coluna-parametros .bloco-corpo {
+    padding: var(--espaco-3) var(--espaco-4) var(--espaco-4);
+  }
+
+  .coluna-parametros input,
+  .coluna-parametros select,
+  .coluna-parametros textarea {
+    font-size: 0.875rem;
+    padding: var(--espaco-2);
+  }
+
+  .coluna-parametros label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  .coluna-parametros label.checkbox {
+    font-size: 0.85rem;
+    font-weight: 400;
+    gap: var(--espaco-2);
+  }
+
+  .coluna-parametros .dica {
+    font-size: 0.8rem;
+  }
+
+  .coluna-parametros .campos {
+    gap: var(--espaco-3) var(--espaco-2);
+  }
+
+  .formulario-calculo {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    /* O pé com o Calcular fica parado embaixo; o campo que recebe o foco para acima dele. */
+    scroll-padding-bottom: var(--altura-pe, 0px);
+    /* Folga para o contorno de foco dos campos não ser cortado pela rolagem. */
+    margin-left: calc(var(--espaco-1) * -1);
+    padding: var(--espaco-1) var(--espaco-2) 0 var(--espaco-1);
+  }
+
+  .formulario-calculo .enviar {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    padding-bottom: var(--espaco-4);
+    background: var(--fundo);
+  }
+
+  .resultado {
+    grid-column: 2;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    background: var(--superficie);
+  }
+
+  .resultado > .erro {
+    margin: var(--espaco-4) var(--espaco-5) 0;
+  }
+
+  .demonstrativo {
+    margin-top: 0;
+    scroll-margin-top: var(--altura-topbar, 0px);
+  }
+
+  .situacao {
+    top: var(--altura-topbar, 0px);
+  }
+
+  .resultado-vazio {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--espaco-7) var(--espaco-6);
+  }
+
+  .painel-gestao {
+    padding: 0;
+  }
+}
+
+@media (min-width: 1600px) {
+  .area-calculo {
+    grid-template-columns: minmax(368px, 410px) minmax(0, 1fr);
+    column-gap: 0;
+  }
+}
+
+/* Notebook (1366×768 e parecidos): compacta o pé fixo para deixar mais formulário à vista. */
+@media (min-width: 1200px) and (max-height: 900px) {
+  .formulario-calculo .enviar {
+    margin-top: var(--espaco-2);
+    padding-top: var(--espaco-3);
+    padding-bottom: var(--espaco-3);
+  }
+
+  .enviar button[type='submit'] {
+    padding: var(--espaco-2) var(--espaco-6);
+  }
+
+  .enviar .dica {
+    margin-top: var(--espaco-1);
+  }
+}
+

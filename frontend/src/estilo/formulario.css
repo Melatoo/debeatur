@@ -1,0 +1,589 @@
+/* ---------- Formulário progressivo ---------- */
+
+/*
+ * Os grids do formulário e do demonstrativo respondem à largura da própria coluna, e não à da
+ * tela: em duas colunas, o formulário é estreito mesmo num monitor largo.
+ */
+.formulario-calculo {
+  max-width: 880px;
+  container: formulario / inline-size;
+}
+
+.resultado {
+  min-width: 0;
+  background: var(--superficie);
+  container: resultado / inline-size;
+}
+
+/* Só faz sentido ao lado do formulário; empilhado, o espaço vazio embaixo dele não diz nada. */
+.resultado-vazio {
+  display: none;
+}
+
+.resultado-vazio-cartao {
+  max-width: 440px;
+  padding: var(--espaco-6) var(--espaco-5);
+  border: var(--fio-vazio);
+  border-radius: var(--raio-cartao);
+  background: var(--fundo);
+  text-align: center;
+}
+
+.resultado-vazio-titulo {
+  margin: 0 0 var(--espaco-2);
+  font-family: var(--fonte-titulo);
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--texto);
+}
+
+.resultado-vazio-texto {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--texto-suave);
+}
+
+.bloco {
+  background: var(--superficie);
+  border: var(--fio-divisao);
+  border-radius: var(--raio-cartao);
+  padding: var(--espaco-5);
+  margin-top: var(--espaco-4);
+}
+
+.bloco:first-child {
+  margin-top: 0;
+}
+
+.bloco-cabecalho {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  margin-bottom: var(--espaco-3);
+}
+
+.bloco-cabecalho h2 {
+  margin: 0;
+}
+
+.bloco-resumo {
+  font-size: 0.85rem;
+  color: var(--texto-terciario);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.badge-opcional {
+  flex: none;
+  padding: 2px var(--espaco-2);
+  border: var(--fio-divisao);
+  border-radius: var(--raio-controle);
+  background: var(--fundo);
+  color: var(--texto-suave);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+h2 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 0 0 var(--espaco-3);
+}
+
+h3 {
+  font-size: 0.975rem;
+  font-weight: 700;
+  margin: var(--espaco-5) 0 var(--espaco-2);
+}
+
+details.bloco-colapsavel {
+  padding: 0;
+}
+
+details.bloco-colapsavel > summary.bloco-sumario {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: var(--espaco-4) var(--espaco-5);
+  cursor: pointer;
+  list-style: none;
+  border-radius: var(--raio-cartao);
+}
+
+details.bloco-colapsavel > summary.bloco-sumario::-webkit-details-marker {
+  display: none;
+}
+
+details.bloco-colapsavel > summary.bloco-sumario:hover {
+  background: var(--superficie-hover);
+}
+
+details.bloco-colapsavel > summary.bloco-sumario h2 {
+  flex: none;
+  margin: 0;
+}
+
+.bloco-sumario-meta {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-width: 0;
+  max-width: 60%;
+}
+
+.icone-chevron {
+  flex: none;
+  color: var(--texto-suave);
+}
+
+details.bloco-colapsavel[open] > summary.bloco-sumario {
+  border-bottom: var(--fio-divisao);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+details.bloco-colapsavel[open] > summary.bloco-sumario .icone-chevron {
+  transform: rotate(180deg);
+}
+
+.bloco-corpo {
+  padding: var(--espaco-4) var(--espaco-5) var(--espaco-5);
+}
+
+.bloco-corpo > .dica:first-child {
+  margin-top: 0;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+}
+
+label.checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--espaco-3);
+  color: var(--texto);
+  font-size: 0.925rem;
+  margin: var(--espaco-3) 0 var(--espaco-1);
+}
+
+label.checkbox input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex: none;
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  font-size: 0.975rem;
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px solid var(--borda-forte);
+  border-radius: var(--raio-controle);
+  background: var(--superficie);
+  color: var(--texto);
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+input:not([type='checkbox']):not([type='radio']),
+select,
+textarea {
+  width: 100%;
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: var(--texto-suave);
+}
+
+/* Antes do foco: com o foco, a borda passa a ser a dele, como em todo campo. */
+input[aria-invalid='true'],
+select[aria-invalid='true'],
+textarea[aria-invalid='true'] {
+  border-color: var(--erro);
+}
+
+.mensagem-erro {
+  display: block;
+  color: var(--erro);
+  font-size: 0.875rem;
+  font-weight: 600;
+  max-width: var(--largura-leitura);
+}
+
+.resumo-erros {
+  border: 2px solid var(--erro);
+  border-radius: var(--raio-cartao);
+  background: var(--superficie);
+  padding: var(--espaco-4) var(--espaco-5);
+  margin: 0 0 var(--espaco-4);
+}
+
+.resumo-erros:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+.resumo-erros h2 {
+  margin: 0 0 var(--espaco-2);
+}
+
+.resumo-erros ul {
+  margin: 0;
+  padding-left: var(--espaco-5);
+}
+
+.resumo-erros li + li {
+  margin-top: var(--espaco-1);
+}
+
+.resumo-erros a {
+  color: var(--texto);
+  font-weight: 600;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 1px;
+  border-color: var(--foco);
+}
+
+.campos {
+  display: grid;
+  gap: var(--espaco-3) var(--espaco-4);
+  align-items: end;
+}
+
+.campos + .campos {
+  margin-top: var(--espaco-3);
+}
+
+.campos.quatro {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.campos.dois {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.campos.base-percentual {
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.85fr);
+}
+
+.campos.vencimento-juros {
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.48fr);
+}
+
+.campos .largo {
+  grid-column: 1 / -1;
+}
+
+.editor-pensao {
+  margin-top: var(--espaco-3);
+}
+
+.editor-pensao > button.secundario {
+  margin-top: var(--espaco-3);
+}
+
+.dica {
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+  margin: var(--espaco-2) 0 var(--espaco-3);
+  max-width: var(--largura-leitura);
+}
+
+.dica.recuo {
+  margin-left: var(--espaco-6);
+  margin-top: 0;
+}
+
+/* Botão com cara de link, para não competir com as ações; a altura mínima é o alvo de 24px (WCAG 2.5.8). */
+button.saiba-mais,
+button.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--espaco-5);
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--texto);
+  font-size: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+button.saiba-mais:hover,
+button.link:hover {
+  background: transparent;
+  text-decoration-thickness: 2px;
+}
+
+.dica-detalhe {
+  margin: var(--espaco-1) 0 0;
+}
+
+.atalho {
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+/* Sem teclado físico, o atalho não serve. */
+@media (pointer: coarse) {
+  .atalho {
+    display: none;
+  }
+}
+
+kbd {
+  font-family: var(--fonte-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 1px var(--espaco-1);
+  border: 1px solid var(--borda-forte);
+  border-radius: var(--raio-amostra);
+  color: var(--texto);
+  white-space: nowrap;
+}
+
+fieldset {
+  margin: 0;
+  min-width: 0;
+}
+
+.parcela,
+.regra,
+.pagamento,
+.abatimento,
+.mudanca-base {
+  display: grid;
+  gap: var(--espaco-3) var(--espaco-4);
+  align-items: end;
+  border: var(--fio-divisao);
+  border-radius: var(--raio-controle);
+  padding: var(--espaco-3) var(--espaco-4);
+  margin: 0 0 var(--espaco-3);
+  background: var(--fundo);
+}
+
+.parcela {
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)) auto;
+}
+
+.regra {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 0.8fr) minmax(0, 1.5fr) minmax(0, 0.8fr) auto;
+}
+
+.pagamento {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  max-width: 560px;
+}
+
+.abatimento {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr) auto;
+  max-width: 760px;
+}
+
+/* A partir de, base, um ou dois campos da base e o Remover, sempre na última coluna. */
+.mudanca-base {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  max-width: 860px;
+}
+
+.mudanca-base button {
+  grid-column: -2;
+}
+
+.colar-pagamentos {
+  max-width: 560px;
+  margin-top: var(--espaco-1);
+}
+
+.colar-pagamentos > summary {
+  cursor: pointer;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+  margin-bottom: var(--espaco-3);
+}
+
+.colar-pagamentos > summary:hover {
+  color: var(--texto);
+}
+
+.colar-pagamentos textarea {
+  resize: vertical;
+  tab-size: 12;
+}
+
+.erros-colagem {
+  margin: 0 0 var(--espaco-3);
+  padding-left: var(--espaco-5);
+  font-size: 0.875rem;
+  color: var(--erro);
+}
+
+.acoes-colagem {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  flex-wrap: wrap;
+}
+
+.acoes-colagem .dica {
+  margin: 0;
+}
+
+/* Escolhas que dependem da opção de cima (ritos, base dos honorários), recuadas como as dicas dela. */
+.opcoes-recuadas {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-left: var(--espaco-6);
+}
+
+.opcoes-recuadas .dica {
+  margin: 0 0 var(--espaco-1);
+}
+
+.opcoes-regime {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: var(--espaco-3);
+}
+
+.editor-regime > label {
+  max-width: 480px;
+  margin-bottom: var(--espaco-3);
+}
+
+.dia-corte {
+  grid-column: 1 / 3;
+}
+
+.aviso {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--aviso);
+}
+
+.regra .dica {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.aviso-prescricao {
+  margin: var(--espaco-3) 0 0;
+  max-width: var(--largura-leitura);
+}
+
+.demonstrativo .aviso-prescricao {
+  margin: 0 0 var(--espaco-5);
+}
+
+input:disabled {
+  opacity: 0.6;
+}
+
+button {
+  font: inherit;
+  font-weight: 600;
+  padding: var(--espaco-2) var(--espaco-4);
+  border-radius: var(--raio-controle);
+  border: 1px solid var(--destaque);
+  background: var(--destaque);
+  color: var(--destaque-texto);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--destaque-hover);
+  border-color: var(--destaque-hover);
+}
+
+button.secundario {
+  background: var(--superficie);
+  color: var(--texto);
+  border-color: var(--borda-forte);
+}
+
+button.secundario:hover {
+  border-color: var(--texto);
+  background: var(--superficie-hover);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Só o botão que espera uma resposta do servidor mostra o andamento. */
+button:disabled.esperando {
+  cursor: progress;
+}
+
+.enviar {
+  padding: var(--espaco-4) 0 var(--espaco-1);
+  border-top: var(--fio-divisao);
+  margin-top: var(--espaco-4);
+}
+
+.enviar .botoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+}
+
+.enviar button[type='submit'] {
+  padding: var(--espaco-3) var(--espaco-6);
+  font-size: 1rem;
+}
+
+.enviar .dica {
+  margin: var(--espaco-2) 0 0;
+}
+
+.enviar .rascunho:empty {
+  margin: 0;
+}
+
+.enviar .aviso:not(:empty) {
+  margin-top: var(--espaco-3);
+}
+
+.rascunho button {
+  margin-left: var(--espaco-1);
+  padding: var(--espaco-1) var(--espaco-3);
+  font-size: 0.875rem;
+}
+
+.erro {
+  color: var(--erro);
+  margin: var(--espaco-5) 0 0;
+  max-width: 880px;
+  font-weight: 600;
+}
+
+.resultado > .erro {
+  margin: var(--espaco-4);
+}
+
