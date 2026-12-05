@@ -1,0 +1,131 @@
+/* ---------- Colunas estreitas (Container queries) ---------- */
+
+@container formulario (max-width: 720px) {
+  .campos.quatro,
+  .parcela,
+  .regra {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pagamento,
+  .abatimento,
+  .mudanca-base {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .pagamento button,
+  .abatimento button,
+  .mudanca-base button,
+  .parcela button,
+  .regra button {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .parcela label:first-of-type {
+    grid-column: 1 / -1;
+  }
+}
+
+@container formulario (max-width: 280px) {
+  .campos.quatro,
+  .campos.dois,
+  .campos.base-percentual,
+  .campos.vencimento-juros {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .campos .largo {
+    grid-column: auto;
+  }
+
+  .dia-corte {
+    grid-column: 1 / -1;
+  }
+}
+
+@container resultado (max-width: 680px) {
+  .faixa-kpis[data-colunas='4'],
+  .faixa-kpis[data-colunas='3'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .faixa-kpis[data-colunas='3'] .kpi-principal {
+    grid-column: 1 / -1;
+  }
+
+  .faixa-kpis[data-colunas='4'] .kpi:nth-child(3) {
+    border-left: 0;
+    border-top: var(--fio-divisao);
+  }
+
+  .faixa-kpis[data-colunas='4'] .kpi:nth-child(4) {
+    border-top: var(--fio-divisao);
+  }
+
+  .faixa-kpis[data-colunas='3'] .kpi:nth-child(2) {
+    border-left: 0;
+    border-top: var(--fio-divisao);
+  }
+
+  .faixa-kpis[data-colunas='3'] .kpi:nth-child(3) {
+    border-top: var(--fio-divisao);
+  }
+}
+
+@container resultado (max-width: 760px) {
+  .parametros {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .resumo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .total-rito {
+    padding: var(--espaco-4);
+  }
+
+  .total-rito + .total-rito {
+    border-left: 0;
+    border-top: var(--fio-divisao);
+  }
+
+  .grafico {
+    height: 170px;
+  }
+
+  .eixo .menor {
+    visibility: hidden;
+  }
+
+  .previa-a4-fundo {
+    padding: var(--espaco-3);
+  }
+
+  .folha-a4 {
+    padding: var(--espaco-4);
+  }
+}
+
+@container resultado (max-width: 480px) {
+  .faixa-kpis,
+  .faixa-kpis[data-colunas='4'],
+  .faixa-kpis[data-colunas='3'],
+  .faixa-kpis[data-colunas='2'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .faixa-kpis .kpi + .kpi {
+    border-left: 0;
+    border-top: var(--fio-divisao);
+  }
+
+  .parametros,
+  .grade-processo,
+  .a4-processo,
+  .a4-parametros {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+

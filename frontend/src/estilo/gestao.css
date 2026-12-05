@@ -1,0 +1,407 @@
+/* ---------- Telas de gestão (Cálculos salvos e Usuários) ---------- */
+
+.painel-gestao {
+  max-width: none;
+}
+
+.cabecalho-gestao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3) var(--espaco-5);
+  padding: var(--espaco-4) var(--espaco-6);
+  background: var(--superficie);
+  border-bottom: var(--fio-divisao);
+}
+
+.cabecalho-gestao-texto {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.cabecalho-gestao h2 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.5rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.cabecalho-gestao .dica {
+  margin: var(--espaco-1) 0 0;
+  font-size: 0.85rem;
+}
+
+.gestao-corpo {
+  padding: var(--espaco-5) var(--espaco-5) var(--espaco-8);
+  max-width: var(--largura-pagina);
+}
+
+@media (max-width: 699px) {
+  .cabecalho-gestao {
+    padding: var(--espaco-4);
+  }
+
+  .gestao-corpo {
+    padding: var(--espaco-4) var(--espaco-4) var(--espaco-7);
+  }
+}
+
+.cartao-gestao {
+  background: var(--superficie);
+  border: var(--fio-divisao);
+  border-radius: var(--raio-cartao);
+  padding: var(--espaco-5);
+}
+
+.cartao-gestao h3 {
+  margin: 0 0 var(--espaco-4);
+  font-size: 1.05rem;
+}
+
+.cartao-tabela {
+  padding: var(--espaco-3) var(--espaco-4) var(--espaco-4);
+}
+
+.gestao-usuarios > .cartao-gestao + .cartao-gestao,
+.lista-salvos > .cartao-gestao + .cartao-gestao {
+  margin-top: var(--espaco-5);
+}
+
+.painel-gestao .erro {
+  margin: var(--espaco-3) 0;
+}
+
+.lista-vazia {
+  padding: var(--espaco-6) var(--espaco-4);
+  border: var(--fio-vazio);
+  border-radius: var(--raio-cartao);
+  background: var(--superficie);
+  color: var(--texto-suave);
+  text-align: center;
+}
+
+.barra-busca-salvos {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espaco-1);
+  margin-bottom: var(--espaco-4);
+}
+
+.busca-salvos-campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+  width: min(100%, 400px);
+}
+
+.busca-salvos-campo label {
+  color: var(--texto);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.busca-salvos-campo input {
+  width: 100%;
+  font-size: 0.875rem;
+  padding: var(--espaco-2) var(--espaco-3);
+}
+
+.barra-busca-salvos .dica {
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+.status-salvos {
+  margin: var(--espaco-2) 0 var(--espaco-3);
+  min-height: 0;
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+
+/* Título, processo, data-base, total, salvo em, salvo por (só para o admin) e ações. */
+.tabela-salvos {
+  min-width: 760px;
+  table-layout: auto;
+  font-size: 0.8125rem;
+}
+
+.tabela-salvos th,
+.tabela-salvos td {
+  padding: var(--espaco-3) var(--espaco-2);
+}
+
+.tabela-salvos thead th:first-child,
+.tabela-salvos tbody th {
+  padding-left: 0;
+}
+
+.tabela-salvos thead th:last-child,
+.tabela-salvos td:last-child {
+  padding-right: 0;
+}
+
+/* O número do processo não quebra no meio da máscara do CNJ e fica alinhado à esquerda como identificador. */
+.tabela-salvos thead th:nth-child(2),
+.processo-salvo {
+  text-align: left;
+}
+
+.processo-salvo {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Quem salvou, só na lista do admin: é texto, fica à esquerda, e o e-mail quebra antes do @. */
+.tabela-salvos .autor-salvo {
+  text-align: left;
+  white-space: normal;
+  font-size: 0.8125rem;
+  color: var(--texto-suave);
+}
+
+.tabela-salvos .acoes-salvo {
+  width: 1%;
+  white-space: nowrap;
+}
+
+/* Renomear e Excluir: links sob Abrir, Atualizar e Duplicar, na célula de ações. */
+.acoes-secundarias {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--espaco-3);
+  margin-top: var(--espaco-2);
+  font-size: 0.875rem;
+}
+
+.acoes-secundarias button.link {
+  color: var(--texto-suave);
+}
+
+/* O formulário e a confirmação ocupam o lugar dos links, alinhados à esquerda para ler. */
+.renomear-salvo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  width: 22rem;
+  margin: var(--espaco-2) 0 0 auto;
+  text-align: left;
+  white-space: normal;
+}
+
+.renomear-salvo input {
+  width: 100%;
+  font-weight: 400;
+}
+
+/* O td não quebra linha (valores); a pergunta, a consequência e o erro do título precisam quebrar. */
+.confirmar-exclusao {
+  width: 22rem;
+  margin: var(--espaco-2) 0 0 auto;
+  text-align: left;
+  white-space: normal;
+  padding: var(--espaco-3);
+  border: 1px solid var(--borda-forte);
+  border-radius: var(--raio-controle);
+  background: var(--fundo);
+  font-weight: 400;
+}
+
+.confirmar-exclusao p {
+  margin: 0 0 var(--espaco-2);
+  font-size: 0.875rem;
+}
+
+.acoes-linha {
+  display: flex;
+  gap: var(--espaco-2);
+}
+
+.acoes-principais {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--espaco-1);
+}
+
+.acoes-principais button,
+.acoes-linha button {
+  padding: var(--espaco-1) var(--espaco-2);
+  font-size: 0.8125rem;
+}
+
+.tabela-salvos th,
+.tabela-salvos td {
+  vertical-align: top;
+}
+
+.tabela-salvos thead th:first-child {
+  width: 25%;
+  min-width: 190px;
+}
+
+.tabela-salvos tbody th .nota {
+  margin-top: 2px;
+  max-width: 34ch;
+  font-weight: 400;
+}
+
+.tabela-salvos tbody tr:last-child th,
+.tabela-salvos tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/*
+ * Celular: cada cálculo ou usuário vira um cartão, com o rótulo antes de cada valor e as ações
+ * embaixo, à esquerda. O cabeçalho sai da vista, mas continua para o leitor de tela.
+ */
+@media (max-width: 699px) {
+  .cartao-tabela {
+    padding: var(--espaco-4);
+  }
+
+  .tabela-salvos {
+    min-width: 0;
+  }
+
+  .tabela-salvos thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .tabela-salvos tbody tr {
+    display: block;
+    padding: var(--espaco-3) 0;
+    border-bottom: var(--fio-divisao);
+  }
+
+  .tabela-salvos tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .tabela-salvos tbody th,
+  .tabela-salvos tbody td {
+    display: block;
+    padding: 2px 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .tabela-salvos td[data-rotulo]::before {
+    content: attr(data-rotulo) ': ';
+    content: attr(data-rotulo) ': ' / '';
+    color: var(--texto-suave);
+  }
+
+  .tabela-salvos .acoes-salvo {
+    width: auto;
+    white-space: normal;
+    padding-top: var(--espaco-2);
+  }
+
+  .acoes-principais,
+  .acoes-secundarias {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .renomear-salvo,
+  .confirmar-exclusao {
+    width: auto;
+    margin-left: 0;
+  }
+}
+
+/* ---------- Usuários ---------- */
+
+.formulario-convite {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.formulario-convite label[for] {
+  color: var(--texto);
+  font-weight: 600;
+}
+
+.formulario-convite input[type='email'] {
+  width: min(100%, 420px);
+}
+
+.formulario-convite .dica {
+  margin: 0;
+}
+
+/* Os rádios do perfil, sem a moldura do navegador: a legenda faz o papel do rótulo do e-mail. */
+.opcoes-perfil {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: var(--espaco-2) 0;
+  padding: 0;
+  border: 0;
+}
+
+.opcoes-perfil legend {
+  margin-bottom: var(--espaco-1);
+  padding: 0;
+  font-weight: 600;
+}
+
+.formulario-convite .botoes {
+  display: flex;
+  gap: var(--espaco-2);
+}
+
+.tabela-usuarios {
+  min-width: 640px;
+}
+
+/* Perfil, situação e vencimento são texto, não valor: ficam à esquerda, como o e-mail. */
+.tabela-usuarios th,
+.tabela-usuarios td:not(.acoes-usuario) {
+  text-align: left;
+}
+
+.acoes-usuario {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.acoes-usuario > button + button {
+  margin-left: var(--espaco-3);
+}
+
+.acoes-usuario > button.secundario {
+  padding: var(--espaco-1) var(--espaco-3);
+  font-size: 0.875rem;
+}
+
+.acoes-usuario > button.link {
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+}
+
+.tabela-usuarios tr[data-ativo='false'] th,
+.tabela-usuarios tr[data-ativo='false'] td:not(.acoes-usuario) {
+  color: var(--texto-suave);
+}
+
+@media (max-width: 699px) {
+  .tabela-usuarios {
+    min-width: 0;
+  }
+
+  .acoes-usuario {
+    text-align: left;
+    white-space: normal;
+  }
+}
+

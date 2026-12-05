@@ -29,6 +29,10 @@ export function paraProcesso(processo: ProcessoRequest): ProcessoRequest | undef
   return Object.values(limpo).some(Boolean) ? limpo : undefined
 }
 
+/** Diz se algum dos quatro campos opcionais de identificação do processo está preenchido. */
+export const temDadosProcesso = (p: ProcessoRequest) =>
+  Boolean(p.numero.trim() || p.juizo.trim() || p.exequente.trim() || p.executado.trim())
+
 /** O formulário em branco, como ele abre e como fica depois do "Limpar". */
 export const rascunhoVazio = (): Rascunho => ({
   processo: processoVazio(),

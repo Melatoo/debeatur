@@ -1,0 +1,323 @@
+/* ---------- Prévia A4 (folha formal sobre --poco, sempre clara pelos tokens --papel-*) ---------- */
+
+.previa-a4-legenda {
+  margin: 0 0 var(--espaco-3);
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+.previa-a4-fundo {
+  background: var(--poco);
+  border: var(--fio-divisao);
+  border-radius: var(--raio-cartao);
+  padding: var(--espaco-5) var(--espaco-4);
+}
+
+.folha-a4 {
+  max-width: 794px;
+  margin: 0 auto;
+  padding: var(--espaco-6);
+  background: var(--papel-fundo);
+  color: var(--papel-texto);
+  border: 1px solid var(--papel-borda);
+  border-radius: var(--raio-amostra);
+  font-variant-numeric: tabular-nums;
+}
+
+.a4-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espaco-2) var(--espaco-4);
+  padding-bottom: var(--espaco-3);
+  border-bottom: 2px solid var(--papel-texto);
+}
+
+.a4-marca {
+  font-family: var(--fonte-titulo);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--papel-texto);
+}
+
+.a4-subtitulo {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  color: var(--papel-suave);
+}
+
+.a4-segredo {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--papel-suave);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.a4-titulo {
+  margin: var(--espaco-4) 0 var(--espaco-3);
+}
+
+.a4-titulo h3 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--papel-texto);
+}
+
+.a4-titulo p {
+  margin: var(--espaco-1) 0 0;
+  font-size: 0.85rem;
+  color: var(--papel-suave);
+}
+
+.a4-processo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-2) var(--espaco-4);
+  margin: 0 0 var(--espaco-4);
+  padding: var(--espaco-3) 0;
+  border-top: 1px solid var(--papel-borda);
+  border-bottom: 1px solid var(--papel-borda);
+  font-size: 0.85rem;
+}
+
+.a4-processo div,
+.a4-parametros div {
+  min-width: 0;
+}
+
+.folha-a4 dt {
+  font-size: 0.78rem;
+  color: var(--papel-suave);
+}
+
+.folha-a4 dd {
+  margin: 2px 0 0;
+  color: var(--papel-texto);
+}
+
+.a4-resumo {
+  margin: 0 0 var(--espaco-4);
+  padding: var(--espaco-3) var(--espaco-4);
+  background: var(--papel-resumo);
+  border: 1px solid var(--papel-borda);
+  border-radius: var(--raio-amostra);
+}
+
+.a4-resumo h4,
+.a4-secao > h4,
+.a4-procedencia h4 {
+  margin: 0 0 var(--espaco-2);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--papel-texto);
+}
+
+.a4-resumo-lista {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.a4-resumo-lista > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--espaco-4);
+  padding: var(--espaco-1) 0;
+  border-bottom: 1px solid var(--papel-borda);
+}
+
+.a4-resumo-lista dt {
+  font-size: 0.85rem;
+  color: var(--papel-texto);
+}
+
+.a4-resumo-lista dd {
+  margin: 0;
+  text-align: right;
+  white-space: nowrap;
+  color: var(--papel-texto);
+}
+
+.a4-resumo-lista > div.a4-resumo-total {
+  margin-top: var(--espaco-1);
+  padding-top: var(--espaco-2);
+  padding-bottom: 0;
+  border-top: 2px solid var(--papel-texto);
+  border-bottom: 0;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.a4-resumo-total dt,
+.a4-resumo-total dd {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.a4-amostra {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--raio-amostra);
+  margin-right: var(--espaco-2);
+  vertical-align: -1px;
+}
+
+.a4-amostra.prisao {
+  background: var(--papel-prisao);
+}
+
+.a4-amostra.penhora {
+  background: var(--papel-penhora);
+}
+
+.a4-secao {
+  margin-top: var(--espaco-4);
+}
+
+.a4-parametros {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-2) var(--espaco-4);
+  margin: 0;
+  padding-top: var(--espaco-2);
+  border-top: 1px solid var(--papel-borda);
+  font-size: 0.82rem;
+}
+
+.a4-parametros .largo {
+  grid-column: 1 / -1;
+}
+
+.folha-a4 .regras {
+  color: var(--papel-suave);
+  font-size: 0.8rem;
+}
+
+.a4-memoria + .a4-memoria {
+  margin-top: var(--espaco-4);
+}
+
+.a4-memoria h5 {
+  display: flex;
+  align-items: center;
+  margin: var(--espaco-3) 0 2px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--papel-texto);
+}
+
+.a4-regra-rito {
+  margin: 0 0 var(--espaco-2);
+  font-size: 0.78rem;
+  color: var(--papel-suave);
+}
+
+.a4-tabela {
+  background: var(--papel-fundo);
+  color: var(--papel-texto);
+  font-size: 0.78rem;
+}
+
+.folha-a4 caption {
+  color: var(--papel-suave);
+}
+
+.folha-a4 th,
+.folha-a4 td {
+  padding: var(--espaco-1);
+  color: var(--papel-texto);
+  border-bottom: 1px solid var(--papel-borda);
+}
+
+.folha-a4 th:first-child,
+.folha-a4 td:first-child {
+  padding-left: 0;
+}
+
+.folha-a4 th:last-child,
+.folha-a4 td:last-child {
+  padding-right: 0;
+}
+
+.folha-a4 thead th {
+  color: var(--papel-suave);
+  border-bottom: 1px solid var(--papel-borda-forte);
+}
+
+.folha-a4 tbody tr:hover {
+  background: transparent;
+}
+
+.folha-a4 .nota {
+  color: var(--papel-suave);
+}
+
+.folha-a4 tfoot th,
+.folha-a4 tfoot td {
+  border-bottom: 0;
+}
+
+.folha-a4 tfoot .subtotal th,
+.folha-a4 tfoot .subtotal td {
+  border-top: 1px solid var(--papel-texto);
+}
+
+.folha-a4 tfoot .total th,
+.folha-a4 tfoot .total td {
+  border-top: 3px double var(--papel-texto);
+}
+
+.a4-total-final {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--espaco-4);
+  margin: var(--espaco-4) 0 0;
+  padding-top: var(--espaco-3);
+  border-top: 2px solid var(--papel-texto);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--papel-texto);
+}
+
+.a4-total-final strong {
+  font-family: var(--fonte-titulo);
+  font-size: 1.45rem;
+  font-weight: 600;
+}
+
+.a4-procedencia {
+  margin-top: var(--espaco-4);
+  padding-top: var(--espaco-3);
+  border-top: 1px solid var(--papel-borda);
+  font-size: 0.78rem;
+  color: var(--papel-suave);
+}
+
+.a4-procedencia ul {
+  margin: 0 0 var(--espaco-2);
+  padding-left: var(--espaco-5);
+}
+
+.a4-procedencia p {
+  margin: 0;
+}
+
+.a4-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--espaco-2) var(--espaco-4);
+  margin-top: var(--espaco-5);
+  padding-top: var(--espaco-2);
+  border-top: 1px solid var(--papel-borda);
+  font-size: 0.75rem;
+  color: var(--papel-suave);
+}
+
